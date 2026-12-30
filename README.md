@@ -87,6 +87,7 @@ Com o projeto pronto, pergunta se você quer conferir login, permissões, banco 
 |---|---|
 | **Sistema ou painel** | PHP, Python, JavaScript e TypeScript |
 | **Site ou loja** | 36 paletas, 30 pares de letras, 26 layouts, 15 animações e cenas 3D |
+| **Marca** | Logo em SVG, guia de cores, banner, story e apresentação |
 | **Aplicativo** | Android e iOS, com as exigências das lojas |
 | **Jogo 3D** | Three.js, Godot, Unity, Unreal e Roblox |
 | **Banco de dados** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Firebase e Supabase |
@@ -94,6 +95,8 @@ Com o projeto pronto, pergunta se você quer conferir login, permissões, banco 
 ## O avançado também é grátis
 
 - **Conhece 50 tipos de negócio.** De barbearia a prefeitura: a ação que mais importa, o que não pode faltar e o que evitar.
+- **Responde dúvidas de design na hora.** São 141 regras de boa usabilidade, 25 tipos de gráfico, 1.934 fontes do Google e guias para 23 tecnologias, como Laravel, React, Vue e Flutter. Você pergunta em português.
+- **Cuida da marca.** Logo, papelaria, banner para rede social e apresentação para cliente.
 - **Estuda sites de referência.** Mede cores, letras, espaços e animações de um endereço que você mandar.
 - **Vigia o design.** Mostra o arquivo e a linha quando uma cor ou letra foge do que foi escolhido.
 - **Conversa com outros programas** pelo servidor MCP.
@@ -107,7 +110,9 @@ cd skills/abelhaskill/scripts
 python abelha.py ramo "pizzaria"                       # o que esse negócio precisa ter
 python abelha.py direcao --ramo "pizzaria"             # sorteia três direções
 python abelha.py mostrar CODIGO CODIGO CODIGO          # prévia lado a lado
-python abelha.py usar CODIGO                           # cria tokens.css
+python abelha.py usar CODIGO                           # cria tokens.css e tokens.json
+python abelha.py buscar "erro no formulário"           # regras de usabilidade
+python abelha.py buscar "sessão" --tech laravel        # guia de uma tecnologia
 python abelha.py desvio PASTA                          # cores e letras fora do design
 python abelha.py seguranca PASTA                       # triagem de riscos
 python testar.py site http://localhost:8000 --cliques  # testa e tira prints
@@ -156,6 +161,6 @@ Confira no seu banco o nome de quem vai receber antes de confirmar. Uma estrela 
 
 ## Créditos
 
-Texto e código próprios, depois do estudo de projetos públicos: [frontend-design](https://github.com/anthropics/skills), [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill), [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [Hallmark](https://github.com/Nutlope/hallmark), [Unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0) e [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
+A biblioteca do comando `buscar` usa dados do [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), de Next Level Builder, licença MIT ([aviso](skills/abelhaskill/licencas/ui-ux-pro-max.txt)). O restante do texto e do código é próprio, depois do estudo de projetos públicos: [frontend-design](https://github.com/anthropics/skills), [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill), [Hallmark](https://github.com/Nutlope/hallmark), [Unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0) e [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
 
 Projeto independente, sem vínculo com a Anthropic. Licença [MIT](LICENSE).

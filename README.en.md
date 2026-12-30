@@ -31,7 +31,7 @@ Or as a Claude Code plugin:
 
 <img src="imagens/opcoes.png" alt="Three different designs for the same pizzeria" width="100%">
 
-It also knows 50 business types, measures reference websites you point it to, reports colors and fonts that drift from the chosen design, and runs as an MCP server.
+It also knows 50 business types, measures reference websites you point it to, reports colors and fonts that drift from the chosen design, runs as an MCP server, and answers design questions from a searchable library (UX rules, charts, 1,934 Google Fonts, 23 stacks). That library uses data from [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT, © 2024 Next Level Builder.
 
 ## Support
 
