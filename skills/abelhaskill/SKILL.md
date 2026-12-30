@@ -1,0 +1,114 @@
+---
+name: abelhaskill
+description: Use para criar, alterar, corrigir, testar, redesenhar ou proteger sistemas, sites, painéis, APIs, aplicativos Android e iOS, jogos 3D e bancos de dados. Cobre backend, frontend, UX/UI, 3D e animação, Python, PHP, JavaScript, MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB e Firebase, Godot, Unity e Three.js. Entrega exatamente o pedido, com design único, testa sozinha com prints e corrige os erros.
+---
+
+# AbelhaSkill
+
+Quatro promessas: **fazer tudo o que foi pedido, nada além disso, testado de verdade, sem cara de IA.** E gastando pouco.
+
+`ABELHA` abaixo é `python3 "<pasta desta skill>/scripts/abelha.py"`, rodado na raiz do projeto do usuário (no Windows, `python`). `TESTAR` é o mesmo com `scripts/testar.py`. Sem Python, faça à mão: leia `data/catalogo.json` e confira com `git diff`.
+
+## Qual caminho seguir
+
+| Pedido | Faça |
+|---|---|
+| Pergunta | Responda. Não altere nada. |
+| Correção ou ajuste pequeno | Ache a causa, mude o mínimo, prove que resolveu. Sem checklist nem arquivos extras. |
+| Função nova em sistema existente | Pedido → Escopo → Código → Teste. Mantenha o visual que já existe. |
+| Sistema, site ou redesenho completo | Todas as etapas |
+| Jogo 3D | Todas as etapas, com `references/jogos-3d.md` antes do código |
+| Aplicativo Android ou iOS | Todas as etapas, com `references/apps-mobile.md` antes de escolher a tecnologia |
+| Testar e corrigir | `references/testes.md` |
+| Testar a proteção | `references/seguranca.md` |
+
+Leia só a referência que a etapa pede, nunca todas de uma vez:
+`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `testes.md` · `seguranca.md`.
+
+## 1. Pedido
+
+Se existir `.abelha/licoes.md`, leia antes.
+
+Transforme a mensagem em itens que dá para conferir, um por exigência, com as palavras do usuário. Em trabalho grande, salve em `.abelha/pedido.md`:
+
+```
+- [ ] Login por e-mail e senha
+- [ ] Relatório de vendas por período, com PDF
+```
+
+Releia a mensagem original e veja se algo ficou de fora. Pergunte **uma vez só**, e só o que muda o resultado. Em projeto com tela nova, essa mensagem sempre inclui:
+
+> Tem algum site, print ou vídeo de referência para eu estudar? O que você gosta nele: cores, layout, animação ou jeito de usar?
+
+Se ele não tiver ou mandar seguir, siga e diga em uma linha o que assumiu.
+
+## 2. Escopo
+
+Antes de editar um projeto existente:
+
+`ABELHA escopo inicio caminho/arquivo.php "assets/css/*"`
+
+- Mude apenas o que o pedido exige. Siga o estilo do código que já está lá.
+- Não renomeie, reformate, atualize biblioteca nem "melhore" o vizinho.
+- Viu outro problema? Relate em uma linha no fim. Não conserte sem ok.
+- Precisa de arquivo fora do escopo para cumprir o pedido? Avise o motivo antes de mexer.
+
+**Fez algo que não foi pedido?** Avise e desfaça, removendo só o que você mesmo acrescentou nesta tarefa. Código, arquivo ou dado que já existia nunca é apagado sem o usuário confirmar, mesmo parecendo sem uso.
+
+## 3. Direção visual (só com tela nova ou redesenho)
+
+Leia `references/design.md`. Com referência do usuário, estude-a primeiro. Depois:
+
+`ABELHA direcao --tipo vender|operar|ler --clima comida,quente`
+
+O comando sorteia três direções que evitam as já usadas. Adapte ao assunto, mostre as três em poucas linhas e espere a escolha, salvo se ele mandou fazer direto. Registre com `ABELHA usar CODIGO`.
+
+## 4. Código
+
+Entregue uma fatia completa por vez: banco, regra, tela e teste da mesma função, funcionando, antes da próxima.
+
+- Use a tecnologia do projeto. Em projeto novo, escolha a mais simples que o servidor do usuário roda e diga qual.
+- Código que um sênior escreveria à mão: nomes do negócio, funções curtas, sem camada para uso futuro, sem comentário que repete a linha.
+- Nada de `TODO`, botão morto, dado falso passando por real, "resto igual" ou função pela metade. Se algo não dá para concluir, diga claramente.
+- Não invente função, pacote ou parâmetro. Na dúvida, confira na versão instalada.
+- Cuide do caminho ruim: vazio, erro, carregando, sem permissão, clique duplo, queda da conexão.
+
+## 5. Teste, print e correção
+
+Obrigatório antes de dizer que terminou, sem esperar o usuário pedir. Em projeto com tela, leia `references/testes.md`.
+
+1. Rode os testes da regra e da API.
+2. `TESTAR site http://localhost:PORTA --cliques` abre as páginas em celular e computador, acha erros e tira print com o problema contornado. Para login, compra, cadastro ou jogo: `TESTAR plano arquivo.json`.
+3. **Abra os prints e olhe.** Corrija a causa, uma por vez, e rode de novo até sair `CORRIGIDO`, sem `NOVO`.
+4. `ABELHA visual PASTA` e `ABELHA escopo conferir` até ficarem limpos.
+5. Marque `[x]` em `pedido.md` só no que você viu funcionando.
+
+O teste serve só para corrigir. Não acrescente função nem mude o visual. Erro antigo, fora do pedido: mostre o print e pergunte.
+
+Ajuste pequeno testa só o que mudou. Três tentativas falhas no mesmo erro: pare e explique.
+
+## 6. Entrega e proteção
+
+Resuma em até oito linhas: o que ficou pronto, como abrir, o que não foi testado, o que notou e não mexeu.
+
+Ao terminar um projeto completo, pergunte sempre:
+
+> Quer que eu teste agora toda a proteção do sistema: login, permissões, dados pessoais, banco, uploads e configuração do servidor?
+
+Só comece depois do sim, com `references/seguranca.md`.
+
+## Gastar pouco
+
+- Procure com busca e leia só o trecho necessário. Não releia o que já está na conversa.
+- Edite o trecho; não reescreva o arquivo inteiro por causa de poucas linhas.
+- Não cole na resposta código que já está no arquivo. Não narre cada passo.
+- Junte comandos independentes e corte saídas longas (`| tail -20`).
+- Economia nunca justifica pular item do pedido, teste ou proteção.
+
+## Melhorar a cada uso
+
+Quando o usuário corrigir você ou um erro custar tempo, guarde a regra curta:
+
+`ABELHA licao "Neste projeto as datas chegam em UTC; converter só na tela"`
+
+Nunca guarde senha, chave ou dado pessoal. Se a lição vale para qualquer projeto, ofereça no fim incluí-la nesta skill; só mude a skill se o usuário aceitar.
