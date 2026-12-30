@@ -1,91 +1,142 @@
 <p align="center">
-  <a href="https://www.abelhasolucoes.com.br"><img src="imagens/capa.gif" alt="AbelhaSkill: um favo em 3D em que cada célula usa uma das 36 paletas da skill" width="100%"></a>
+  <a href="https://abelhaoficial.github.io/abelhaskill/"><img src="imagens/capa.gif" alt="AbelhaSkill: um favo em 3D em que cada célula usa uma das 36 paletas da skill" width="100%"></a>
+</p>
+
+<h1 align="center">Você pede. Ela faz, testa e conserta.</h1>
+
+<p align="center">
+Skill gratuita, em português, para o Claude, Codex, Cursor e outros assistentes<br>criarem sistemas, sites, aplicativos e jogos que não parecem feitos por IA.
+</p>
+
+<p align="center">
+  <b><a href="https://abelhaoficial.github.io/abelhaskill/#experimentar">Digite o seu negócio e veja três designs na hora</a></b>
 </p>
 
 <p align="center">
   <a href="#instalar">Instalar</a> ·
-  <a href="#o-que-ela-faz">O que ela faz</a> ·
+  <a href="#o-que-ela-faz-por-você">O que ela faz</a> ·
+  <a href="#suporte">Suporte</a> ·
   <a href="#apoie-com-pix">Apoie com Pix</a> ·
-  <a href="https://www.abelhasolucoes.com.br">Site da Abelha Soluções</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-# AbelhaSkill
-
-Skill em português para o Claude e outros assistentes de programação. Ela cria sistemas, sites, aplicativos e jogos 3D com visual próprio, faz só o que você pediu e testa na tela antes de dizer que terminou.
-
 ## Instalar
-
-**Claude Code, Codex, Cursor e outros:**
 
 ```bash
 npx skills add abelhaoficial/abelhaskill
 ```
 
-**Como plugin do Claude Code:**
+Depois é só pedir, do seu jeito:
+
+> Use a AbelhaSkill e crie um sistema de encomendas para minha padaria, com aviso no WhatsApp e relatório por mês.
+
+<details>
+<summary>Outras formas de instalar</summary>
+
+**Aplicativo do Claude:** baixe o [AbelhaSkill.skill](https://github.com/abelhaoficial/abelhaskill/raw/main/download/AbelhaSkill.skill) e adicione nas suas skills.
+
+**Plugin do Claude Code:**
 
 ```
 /plugin marketplace add abelhaoficial/abelhaskill
 /plugin install abelhaskill@abelhaskill
 ```
 
-**Aplicativo do Claude:** baixe o [AbelhaSkill.skill](https://github.com/abelhaoficial/abelhaskill/raw/main/download/AbelhaSkill.skill) e adicione nas suas skills.
+**Servidor MCP**, para programas que usam esse padrão. Baixe o projeto e registre:
 
-Depois, peça normalmente:
+```bash
+git clone https://github.com/abelhaoficial/abelhaskill
+claude mcp add abelhaskill -- python3 "$PWD/abelhaskill/skills/abelhaskill/scripts/mcp.py"
+```
 
-> Use a AbelhaSkill e crie um sistema de pedidos para minha padaria, com PHP e MySQL.
+</details>
 
-## O que ela faz
+## O que ela faz por você
 
-| Problema de programar com IA | Como a AbelhaSkill trata |
+Imagine que você pediu o sistema da padaria. Acontece assim:
+
+### 1. Ela anota tudo o que você pediu
+
+Seu pedido vira uma lista: encomendas, aviso no WhatsApp, relatório por mês. Um item só é marcado como pronto depois que ela viu funcionando. **Nada fica pela metade.**
+
+### 2. Você escolhe a cara do projeto
+
+Ela pergunta se você tem um site que admira, estuda as cores e as letras dele e mostra três caminhos diferentes. Estes três são para a mesma pizzaria:
+
+<img src="imagens/opcoes.png" alt="Três designs diferentes para a mesma pizzaria: um vermelho e amarelo, um claro com vinho e um preto com âmbar" width="100%">
+
+**Seu projeto não sai igual ao do vizinho.** Ela lembra o que já usou e evita repetir.
+
+### 3. Ela constrói sem bagunçar o que já existe
+
+Mexe só no que você pediu. No fim, compara o projeto antes e depois: se algum arquivo mudou fora do combinado, ela avisa e desfaz. O que já era seu só é apagado se você confirmar.
+
+### 4. Ela abre a tela, acha o erro e conserta
+
+Antes de dizer "pronto", ela usa o sistema como um cliente usaria, no tamanho de celular e de computador. O erro aparece contornado de vermelho no print. Ela corrige e testa de novo.
+
+<img src="imagens/antes-depois.png" alt="Antes: faixa vazando da tela, imagem quebrada e campo sem rótulo, contornados em vermelho. Depois: a mesma página corrigida." width="100%">
+
+### 5. Ela oferece testar a proteção
+
+Com o projeto pronto, pergunta se você quer conferir login, permissões, banco de dados, envio de arquivos e dados pessoais. Você recebe a lista por gravidade e decide o que corrigir.
+
+## O que dá para criar
+
+| Você quer | Ela trabalha com |
 |---|---|
-| "Quase certo", mas pula partes | Transforma o pedido em lista e só marca o que viu funcionando |
-| Mexe no que ninguém pediu | Compara o projeto antes e depois e mostra o que saiu do pedido |
-| Todo site sai igual | Sorteia paleta, fontes, layout, animação e arte, evitando o que já usou |
-| Diz que funciona sem abrir | Abre no celular e no computador, tira print do erro, corrige e testa de novo |
-| Gasta tokens demais | Lê só o guia da etapa e edita só o trecho necessário |
-| Deixa brechas | Ao terminar, pergunta se você quer testar toda a proteção do sistema |
+| **Sistema ou painel** | PHP, Python, JavaScript e TypeScript |
+| **Site ou loja** | 36 paletas, 30 pares de letras, 26 layouts, 15 animações e cenas 3D |
+| **Aplicativo** | Android e iOS, com as exigências das lojas |
+| **Jogo 3D** | Three.js, Godot, Unity, Unreal e Roblox |
+| **Banco de dados** | MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Firebase e Supabase |
 
-### Testa, fotografa e corrige
+## O avançado também é grátis
 
-<img src="imagens/teste.png" alt="À esquerda, página de teste com elementos com erro contornados em vermelho. À direita, jogo 3D de teste jogado pelo robô." width="100%">
+- **Conhece 50 tipos de negócio.** De barbearia a prefeitura: a ação que mais importa, o que não pode faltar e o que evitar.
+- **Estuda sites de referência.** Mede cores, letras, espaços e animações de um endereço que você mandar.
+- **Vigia o design.** Mostra o arquivo e a linha quando uma cor ou letra foge do que foi escolhido.
+- **Conversa com outros programas** pelo servidor MCP.
+- **Aprende com o seu projeto.** Guarda suas correções para não repetir o erro.
 
-À esquerda, uma página com defeitos plantados: o testador contorna cada problema. À direita, um jogo 3D de teste em que o robô andou e pegou os itens. A cada rodada, ele diz o que foi `CORRIGIDO`, o que `CONTINUA` e o que é `NOVO`.
-
-### Áreas
-
-- **Sistemas e APIs:** PHP, Python, JavaScript e TypeScript
-- **Bancos:** MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Firebase e Supabase
-- **Design:** 36 paletas com contraste conferido, 30 pares de fontes, 26 layouts, 15 animações e 14 estilos de arte
-- **Jogos 3D:** Three.js, Godot, Unity, Unreal e Roblox
-- **Aplicativos:** Android e iOS, com as regras das lojas
-- **Proteção:** roteiro baseado no OWASP Top 10 de 2025 e na LGPD
-
-Antes de criar uma tela, ela pergunta se você tem sites de referência para estudar.
-
-## Usar as ferramentas sozinhas
+<details>
+<summary>Comandos, para quem programa</summary>
 
 ```bash
-python skills/abelhaskill/scripts/abelha.py direcao --tipo vender --clima comida,quente
-python skills/abelhaskill/scripts/abelha.py seguranca .
-python skills/abelhaskill/scripts/testar.py site http://localhost:8000 --cliques
+cd skills/abelhaskill/scripts
+python abelha.py ramo "pizzaria"                       # o que esse negócio precisa ter
+python abelha.py direcao --ramo "pizzaria"             # sorteia três direções
+python abelha.py mostrar CODIGO CODIGO CODIGO          # prévia lado a lado
+python abelha.py usar CODIGO                           # cria tokens.css
+python abelha.py desvio PASTA                          # cores e letras fora do design
+python abelha.py seguranca PASTA                       # triagem de riscos
+python testar.py site http://localhost:8000 --cliques  # testa e tira prints
+python testar.py referencia https://site.com.br        # mede um site de referência
 ```
 
-O `abelha.py` só precisa de Python. O `testar.py` também usa o Playwright:
+O `abelha.py` só precisa de Python. O `testar.py` usa também o Playwright: `pip install playwright && python -m playwright install chromium`.
 
-```bash
-pip install playwright && python -m playwright install chromium
-```
+A verificação de segurança encontra riscos comuns, mas nenhuma ferramenta garante proteção total.
 
-## O que ainda não foi testado
+</details>
 
-O testador e os scripts passaram em projetos de teste com PHP, SQLite e Three.js. Os guias de Godot, Unity, Unreal, aplicativos nativos e dos outros bancos ainda não passaram por projeto real. Usou em algum? [Conte como foi](https://github.com/abelhaoficial/abelhaskill/issues).
+## Feita por quem já coloca sistema no ar
 
-A verificação de segurança reduz riscos, mas não garante proteção total.
+A [Abelha Soluções](https://www.abelhasolucoes.com.br) cria sistemas para empresas e órgãos públicos. O que aprendemos em projetos como estes virou regra dentro da skill:
+
+<img src="imagens/sistemas.jpg" alt="Telas do Bistrô, para restaurantes, e do Denuncia na Cidade, para moradores" width="100%">
+
+[**Bistrô**](https://www.bistro.app.br): pedidos, mesas, cozinha e caixa para restaurantes. [**Denuncia na Cidade**](https://denuncianacidade.com.br): o morador registra o problema e acompanha a solução.
+
+## Suporte
+
+Encontrou um problema ou ficou com dúvida? Chame no WhatsApp: [**+55 (85) 98414-6479**](https://wa.me/5585984146479?text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20a%20AbelhaSkill.)
+
+Mande um print, conte o que você pediu e o que saiu. Se preferir, abra uma [issue](https://github.com/abelhaoficial/abelhaskill/issues).
 
 ## Apoie com Pix
 
-A AbelhaSkill é gratuita. Se ela economizou seu tempo, colabore com **qualquer valor** para a gente continuar melhorando.
+A AbelhaSkill é gratuita. Se ela economizou o seu tempo, colabore com **qualquer valor**.
 
 <img src="imagens/pix.png" alt="QR Code do Pix da Abelha Soluções, chave CNPJ 50.891.115/0001-91" width="220">
 
@@ -101,15 +152,9 @@ A AbelhaSkill é gratuita. Se ela economizou seu tempo, colabore com **qualquer 
 00020126360014br.gov.bcb.pix0114508911150001915204000053039865802BR5915ABELHA SOLUCOES6006BRASIL62070503***63042986
 ```
 
-Antes de confirmar, confira no seu banco o nome de quem vai receber. Sem dinheiro agora? Uma estrela no projeto e uma indicação já ajudam.
-
-## Contribuir
-
-Achou um erro ou tem uma paleta, um layout ou uma regra que faltou? Abra uma [issue](https://github.com/abelhaoficial/abelhaskill/issues) ou envie um pull request. Conte o que você pediu, o que saiu e o que esperava.
+Confira no seu banco o nome de quem vai receber antes de confirmar. Uma estrela no projeto também ajuda muito.
 
 ## Créditos
-
-Feita pela [Abelha Soluções](https://www.abelhasolucoes.com.br), que cria sistemas sob medida para empresas e órgãos públicos.
 
 Texto e código próprios, depois do estudo de projetos públicos: [frontend-design](https://github.com/anthropics/skills), [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill), [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [Hallmark](https://github.com/Nutlope/hallmark), [Unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0) e [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
 

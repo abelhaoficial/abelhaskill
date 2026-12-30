@@ -23,15 +23,19 @@ Or as a Claude Code plugin:
 
 ## What it does
 
-- **Keeps to the request.** Turns your message into a checklist and flags any file changed outside it.
-- **Avoids the generic AI look.** Draws palette, type, layout, motion and art direction, steering away from recent picks.
-- **Tests on screen.** Opens pages at phone and desktop sizes, outlines problems in screenshots, fixes them and reruns.
-- **Asks before touching old code** or running a security check of your own system.
-- **Covers** PHP, Python, JavaScript, ten databases, Three.js, Godot, Unity, Android and iOS.
+1. **Writes down everything you asked for** and only ticks an item once it has seen it working.
+2. **Shows three different designs** and avoids ones it used recently. [Try it with your business](https://abelhaoficial.github.io/abelhaskill/#experimentar) (in Portuguese).
+3. **Builds without touching the rest**, then flags any file that changed outside the request.
+4. **Opens the screens, finds errors and fixes them**, at phone and desktop sizes, with screenshots.
+5. **Offers a security check** of your own system at the end.
 
-The scripts were tested on small PHP, SQLite and Three.js projects. The Godot, Unity, Unreal and native app guides have not been tried on a real project yet; [reports are welcome](https://github.com/abelhaoficial/abelhaskill/issues).
+<img src="imagens/opcoes.png" alt="Three different designs for the same pizzeria" width="100%">
+
+It also knows 50 business types, measures reference websites you point it to, reports colors and fonts that drift from the chosen design, and runs as an MCP server.
 
 ## Support
+
+Questions or problems? [WhatsApp +55 85 98414-6479](https://wa.me/5585984146479) or [open an issue](https://github.com/abelhaoficial/abelhaskill/issues).
 
 Free under the [MIT license](LICENSE). In Brazil you can [donate any amount with Pix](README.md#apoie-com-pix). A star helps too.
 
