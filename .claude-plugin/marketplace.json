@@ -1,0 +1,14 @@
+{
+  "name": "abelhaskill",
+  "owner": { "name": "Abelha Soluções", "email": "contato@abelhasolucoes.com.br" },
+  "metadata": { "description": "Skill de programação e design em português", "version": "1.0.0" },
+  "plugins": [
+    {
+      "name": "abelhaskill",
+      "description": "Cria sistemas, sites, aplicativos e jogos 3D com design próprio, faz só o que foi pedido, testa com prints e corrige os erros.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/abelhaskill"]
+    }
+  ]
+}
