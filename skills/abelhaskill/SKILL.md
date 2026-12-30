@@ -19,11 +19,12 @@ Quatro promessas: **fazer tudo o que foi pedido, nada além disso, testado de ve
 | Sistema, site ou redesenho completo | Todas as etapas |
 | Jogo 3D | Todas as etapas, com `references/jogos-3d.md` antes do código |
 | Aplicativo Android ou iOS | Todas as etapas, com `references/apps-mobile.md` antes de escolher a tecnologia |
+| Logo, marca, banner ou apresentação | Pedido → `references/marca.md` → Teste com print |
 | Testar e corrigir | `references/testes.md` |
 | Testar a proteção | `references/seguranca.md` |
 
 Leia só a referência que a etapa pede, nunca todas de uma vez:
-`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `testes.md` · `seguranca.md`.
+`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `marca.md` · `testes.md` · `seguranca.md`.
 
 ## 1. Pedido
 
@@ -63,7 +64,9 @@ Leia `references/design.md`. Depois:
 2. Tem site de referência? `TESTAR referencia URL` mede cores, letras, espaços e animações e salva os prints. Olhe os prints.
 3. `ABELHA direcao --ramo "pizzaria"` sorteia três direções que evitam as já usadas.
 4. `ABELHA mostrar CODIGO1 CODIGO2 CODIGO3 --ramo "pizzaria"` gera a prévia lado a lado em `.abelha/opcoes.html`. Mostre ao usuário e espere a escolha, salvo se ele mandou fazer direto.
-5. `ABELHA usar CODIGO` guarda a escolha e cria `tokens.css`. Use só essas variáveis no código.
+5. `ABELHA usar CODIGO` guarda a escolha e cria `tokens.css` e `tokens.json`. Use só essas variáveis no código. `--densidade 1-10`: 2 para vitrine, 8 para painel.
+
+**Dúvida pontual?** Consulte em vez de adivinhar: `ABELHA buscar "erro no formulário"`. Com `--em`: ux, app, grafico, icone, pagina, movimento, estilo, paleta, produto, par, fonte, logo, papelaria, slide, texto. Com `--tech`: laravel, react, nextjs, vue, flutter, react-native, swiftui, html-tailwind e outras 15. Os dados estão em inglês e são sugestão: vale o que o projeto e a documentação atual dizem.
 
 ## 4. Código
 
