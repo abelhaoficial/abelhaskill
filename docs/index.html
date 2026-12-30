@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AbelhaSkill: sistemas, sites e jogos com design próprio</title>
+<meta name="description" content="Skill gratuita em português para o Claude e outros assistentes. Digite o seu negócio e veja três designs na hora.">
+<meta property="og:title" content="AbelhaSkill"><meta property="og:description" content="Você pede. Ela constrói, testa e conserta."><meta property="og:type" content="website">
+<meta property="og:image" content="https://abelhaoficial.github.io/abelhaskill/img/capa.jpg"><meta property="og:url" content="https://abelhaoficial.github.io/abelhaskill/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 1 29 8.5v15L16 31 3 23.500v-15Z' fill='%23FFB81C'/><path d='M16 9l6 3.500v7L16 23l-6-3.500v-7Z' fill='%2314110A'/></svg>">
+<link rel="preload" href="fontes/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Brico;src:url(fontes/bricolage-grotesque-latin-800-normal.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Brico;src:url(fontes/bricolage-grotesque-latin-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Inst;src:url(fontes/instrument-sans-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Inst;src:url(fontes/instrument-sans-latin-700-normal.woff2);font-weight:700;font-display:swap}
+:root{--mel:#FFB81C;--tinta:#14110A;--papel:#FFFFFF;--cera:#FFF0CC;--suave:#5F5640;--erro:#C6261B;--certo:#0B6B4F;--lado:clamp(20px,5vw,88px);--fim:1360px}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;overflow-x:clip}body{font:500 18px/1.55 Inst,system-ui,sans-serif;color:var(--tinta);background:var(--papel);overflow-x:clip}
+h1,h2,h3{font-family:Brico,system-ui,sans-serif;letter-spacing:-.035em;line-height:1;text-wrap:balance}h2{font-weight:800;font-size:clamp(38px,5.4vw,76px)}h3{font-weight:700;font-size:clamp(24px,2.3vw,32px);letter-spacing:-.025em;line-height:1.1}
+a{color:inherit;text-underline-offset:.2em}img{max-width:100%;height:auto;display:block}.dentro{max-width:var(--fim);margin-inline:auto;padding-inline:var(--lado)}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}.escuro :focus-visible{outline-color:var(--mel)}
+.bt{font:700 18px/1.2 Inst,sans-serif;border:0;cursor:pointer;background:var(--tinta);color:var(--papel);padding:17px 24px;border-radius:8px;text-decoration:none;display:inline-block;transition:transform .16s}.bt:active{transform:scale(.97)}.bt.oco{background:none;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.pular{position:absolute;left:-999px}.pular:focus{left:12px;top:12px;z-index:9;background:var(--papel);padding:10px}
+/* abertura */
+.topo{background:var(--mel);position:relative;overflow:hidden}
+nav{display:flex;align-items:center;gap:28px;padding-block:22px;position:relative;z-index:2;font-weight:700}nav a{text-decoration:none;padding-block:8px}nav a:hover{text-decoration:underline}nav .m{font:800 27px/1 Brico;letter-spacing:-.04em;margin-right:auto}
+.abre{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:min(740px,calc(100svh - 84px));align-items:center;position:relative;z-index:1;pointer-events:none}.abre>div{pointer-events:auto;padding-block:36px 72px}
+h1{font-weight:800;font-size:clamp(46px,6.7vw,102px);line-height:.9;letter-spacing:-.05em}.abre p{font-size:clamp(19px,1.6vw,23px);max-width:33ch;margin:26px 0 30px;line-height:1.42}
+.cmd{display:flex;max-width:540px;background:var(--tinta);color:var(--cera);border-radius:8px;overflow:hidden}.cmd code{flex:1;padding:17px 20px;font:500 16px/1.4 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:nowrap}.cmd button{border:0;background:var(--papel);color:var(--tinta);font:700 16px Inst;padding:0 20px;cursor:pointer;min-width:98px;margin:4px;border-radius:5px}
+.abre .bt{margin-top:14px;background:var(--mel)}#favo{position:absolute;inset:0;z-index:0}#favo canvas{display:block}
+/* experimentar */
+.prova{padding-block:clamp(72px,9vw,136px)}.perg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:34px 0 14px;max-width:880px}
+.perg label{grid-column:1/-1;font-weight:700}.perg input{font:700 clamp(22px,2.4vw,32px)/1.2 Brico;letter-spacing:-.02em;padding:18px 20px;border:3px solid var(--tinta);border-radius:8px;width:100%;min-width:0;background:var(--papel);color:var(--tinta)}
+.sug{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:36px}.sug button{border:0;background:none;font:500 17px Inst;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;padding:9px 0;color:var(--tinta)}
+#diz{min-height:28px;color:var(--suave);margin-bottom:20px}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,38px)}.tres iframe{width:100%;aspect-ratio:4/5;border:0;display:block;background:var(--cera);pointer-events:none}
+.tres h3{margin:18px 0 8px}.cor{display:flex;height:22px;margin-bottom:12px}.cor i{flex:1;box-shadow:inset 0 0 0 1px #14110a26}.tres p{font-size:16px;color:var(--suave);line-height:1.45}.tres button{margin-top:16px;width:100%}
+/* caminho */
+.cam{background:var(--cera);padding-block:clamp(72px,9vw,136px)}.passo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,6vw,100px);padding-block:clamp(36px,4.5vw,68px);border-top:2px solid var(--tinta);align-items:start}.cam h2{margin-bottom:clamp(36px,5vw,72px);max-width:15ch}.passo p{margin-top:14px;max-width:42ch}
+.fala{background:var(--papel);padding:clamp(20px,2.4vw,34px);font-size:clamp(18px,1.5vw,21px)}.fala ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}.fala li{display:grid;grid-template-columns:26px 1fr;gap:12px}.fala svg{width:24px;height:24px;margin-top:3px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini iframe{width:100%;aspect-ratio:4/5;border:0;pointer-events:none}
+.comp{position:relative;--x:50%;touch-action:pan-y}.comp img{width:100%}.comp img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}.comp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.comp:focus-within{outline:3px solid var(--tinta);outline-offset:3px}.comp::after{content:"";position:absolute;inset-block:0;left:var(--x);width:4px;margin-left:-2px;background:var(--tinta);pointer-events:none}.leg{display:flex;justify-content:space-between;font-size:16px;margin-top:10px}
+.sai{font:500 16px/1.75 ui-monospace,Consolas,monospace;background:var(--tinta);color:var(--cera);padding:clamp(18px,2vw,30px);overflow-x:auto;white-space:pre}.sai b{color:var(--mel);font-weight:500}
+/* recursos */
+.rec{padding-block:clamp(72px,9vw,136px)}.rec h2{max-width:14ch}.rec dl{margin-top:clamp(36px,5vw,72px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(36px,4vw,60px) clamp(20px,3vw,48px)}.rec dl div{grid-column:span 4}.rec dl div:nth-child(1),.rec dl div:nth-child(6){grid-column:span 7}.rec dl div:nth-child(2),.rec dl div:nth-child(5){grid-column:span 5}.rec dl div:nth-child(3),.rec dl div:nth-child(4){grid-column:span 6}
+.rec dt{font:700 clamp(26px,2.7vw,40px)/1.06 Brico;letter-spacing:-.03em}.rec dd{margin-top:12px;max-width:48ch;color:var(--suave)}.rec dl div:nth-child(1) dt{font-size:clamp(34px,4.4vw,62px)}
+/* equipe */
+.equ{background:var(--tinta);color:var(--cera);padding-block:clamp(72px,9vw,136px)}.equ h2{max-width:16ch}.equ>div>p{max-width:54ch;margin-top:22px;color:#D9CCA8}.dois{display:grid;grid-template-columns:7fr 5fr;gap:clamp(20px,3vw,48px);margin-top:clamp(36px,4.5vw,64px);align-items:end}.dois a{text-decoration:none;display:block}.dois img{width:100%;margin-bottom:18px}.dois span{color:#D9CCA8;display:block;margin-top:6px}.dois a:hover h3{text-decoration:underline}
+/* duvidas e apoio */
+.duv{padding-block:clamp(72px,9vw,136px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,6vw,100px)}details{border-top:2px solid var(--tinta);padding-block:8px}details:last-child{border-bottom:2px solid var(--tinta)}summary{font:700 clamp(20px,1.8vw,26px)/1.25 Brico;letter-spacing:-.02em;cursor:pointer;padding-block:14px}details p{padding:0 0 20px;max-width:62ch;color:var(--suave)}
+.apo{background:var(--mel);padding-block:clamp(72px,9vw,128px)}.apo>div{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,6vw,100px);align-items:center}.apo p{margin:20px 0 26px;max-width:46ch}.apo .bt{margin:0 10px 12px 0}.pix{background:var(--papel);padding:24px;text-align:center}.pix img{margin:auto;width:min(100%,260px)}.pix strong{display:block;margin-top:8px;font-size:20px}
+footer{padding-block:34px;display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px}footer span{margin-right:auto;color:var(--suave)}
+@media(max-width:860px){nav{gap:18px}nav a:not(.m):not(.gh){display:none}.abre{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}.abre>div{padding-block:22px 400px}.tres,.passo,.duv,.apo>div,.dois{grid-template-columns:minmax(0,1fr)}.tres{gap:44px}.perg{grid-template-columns:1fr}.rec dl div:nth-child(n){grid-column:1/-1}.passo{gap:26px}.mini{gap:8px}.sai{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="pular" href="#experimentar">Ir para o conteúdo</a>
+<header class="topo">
+  <div id="favo" aria-hidden="true"></div>
+  <nav class="dentro" aria-label="Principal"><a class="m" href="#">AbelhaSkill</a><a href="#experimentar">Experimentar</a><a href="#caminho">Como trabalha</a><a href="#recursos">Recursos</a><a class="gh" href="https://github.com/abelhaoficial/abelhaskill">GitHub</a></nav>
+  <div class="abre dentro"><div>
+    <h1>Você pede. Ela faz, testa e conserta.</h1>
+    <p>Skill gratuita, em português, para o Claude e outros assistentes criarem sistemas, sites, aplicativos e jogos que não parecem feitos por IA.</p>
+    <div class="cmd"><code id="c1">npx skills add abelhaoficial/abelhaskill</code><button data-copia="c1">Copiar</button></div>
+    <a class="bt oco" href="#experimentar">Ver com o meu negócio</a>
+  </div></div>
+</header>
+<main>
+<section class="prova dentro" id="experimentar">
+  <h2>Qual é o seu negócio?</h2>
+  <form class="perg" id="form"><label for="ramo">Digite do seu jeito: "barbearia", "loja de roupas", "clínica"</label><input id="ramo" list="ramos" value="Pizzaria" autocomplete="off" maxlength="60"><button class="bt">Mostrar três designs</button><datalist id="ramos"></datalist></form>
+  <div class="sug" aria-label="Sugestões"></div>
+  <p id="diz" role="status"></p>
+  <div class="tres" id="tres"></div>
+</section>
+<section class="cam" id="caminho"><div class="dentro">
+  <h2>Do pedido ao sistema pronto</h2>
+  <article class="passo"><div><h3>1. Ela anota tudo o que você pediu</h3><p>Cada exigência vira um item. Nada é esquecido, e nada entra sem você saber.</p></div>
+    <div class="fala">"Quero um sistema de encomendas para minha padaria, com aviso no WhatsApp e relatório por mês."<ul id="itens"></ul></div></article>
+  <article class="passo"><div><h3>2. Você escolhe a cara do projeto</h3><p>Ela pergunta se você tem um site de referência, estuda as cores e as letras dele e mostra três caminhos bem diferentes.</p></div><div class="mini" id="mini"></div></article>
+  <article class="passo"><div><h3>3. Ela abre a tela, acha o erro e conserta</h3><p>Testa no tamanho de celular e de computador, contorna o problema de vermelho no print, corrige e testa outra vez. Arraste para comparar.</p></div>
+    <div><div class="comp"><img src="img/antes.webp" width="900" height="725" alt="Página da padaria com faixa vazando, imagem quebrada e campo sem rótulo, contornados em vermelho" loading="lazy"><img src="img/depois.webp" width="900" height="725" alt="A mesma página corrigida" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois"></div><div class="leg"><span>Antes</span><span>Depois</span></div></div></article>
+  <article class="passo"><div><h3>4. Ela confere se mexeu onde não devia</h3><p>Compara o projeto antes e depois. Se algo mudou fora do combinado, avisa e desfaz só o que ela mesma criou.</p></div>
+    <div class="sai" tabindex="0" role="region" aria-label="Exemplo do que a conferência mostra">2 arquivo(s) dentro do escopo.
+<b>FORA  ALTERADO</b> css/menu.css
+<b>FALTA</b>  Relatório por mês</div></article>
+  <article class="passo"><div><h3>5. No fim, oferece testar a proteção</h3><p>Login, permissões, banco de dados, envio de arquivos e dados pessoais. Você recebe a lista por gravidade e decide o que corrigir.</p></div>
+    <div class="fala">"Quer que eu teste agora toda a proteção do sistema?"</div></article>
+</div></section>
+<section class="rec dentro" id="recursos">
+  <h2>O avançado também é de graça</h2>
+  <dl>
+    <div><dt>Conhece <span id="nr">50</span> tipos de negócio</dt><dd>Para cada ramo, sabe a ação que mais importa, as partes que não podem faltar, a prova que convence e o que evitar.</dd></div>
+    <div><dt>Estuda o site que você admira</dt><dd>Mede cores, letras, espaços e animações da referência. Aproveita o que funciona, sem copiar.</dd></div>
+    <div><dt>Não deixa o design se perder</dt><dd>Guarda as cores e as letras escolhidas e aponta, com arquivo e linha, quando alguma tela foge delas.</dd></div>
+    <div><dt>Conversa com outros programas</dt><dd>Além de skill, funciona como servidor MCP, para programas que usam esse padrão.</dd></div>
+    <div><dt>Entende de banco</dt><dd>MySQL, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Firebase e outros.</dd></div>
+    <div><dt>Faz jogo 3D e aplicativo</dt><dd>Three.js, Godot, Unity, Android e iOS, com as exigências das lojas conferidas antes de você publicar.</dd></div>
+  </dl>
+</section>
+<section class="equ escuro"><div class="dentro">
+  <h2>Feita por quem já coloca sistema no ar</h2>
+  <p>A Abelha Soluções cria sistemas para empresas e órgãos públicos. O que aprendemos em projetos como estes virou regra dentro da skill.</p>
+  <div class="dois"><a href="https://www.bistro.app.br"><img src="img/bistro.webp" width="1234" height="973" alt="Tela da cozinha do Bistrô com pedidos ativos" loading="lazy"><h3>Bistrô</h3><span>Pedidos, mesas, cozinha e caixa para restaurantes</span></a>
+  <a href="https://denuncianacidade.com.br"><img src="img/denuncia.webp" width="1087" height="1105" alt="Aplicativo Denuncia na Cidade com o andamento de um caso" loading="lazy"><h3>Denuncia na Cidade</h3><span>O morador registra o problema e acompanha a solução</span></a></div>
+</div></section>
+<section class="duv dentro"><h2>Dúvidas</h2><div>
+  <details open><summary>Preciso saber programar?</summary><p>Para pedir, não. Você descreve o que quer em português. Para colocar o sistema no ar, ajuda ter alguém que conheça hospedagem, ou falar com o nosso suporte.</p></details>
+  <details><summary>Funciona fora do Claude?</summary><p>Sim. O instalador reconhece Codex, Cursor e outros assistentes. Você só precisa ter um deles instalado.</p></details>
+  <details><summary>Ela pode apagar alguma coisa minha?</summary><p>Código, arquivo ou dado que já existia só é apagado com a sua confirmação. Mesmo assim, mantenha uma cópia de segurança, como em qualquer projeto.</p></details>
+  <details><summary>Posso usar em projeto pago?</summary><p>Pode. A licença é MIT: use, altere e venda o que criar, mantendo o aviso de licença se distribuir a skill.</p></details>
+  <details><summary>Encontrei um problema. E agora?</summary><p>Mande um print no <a href="https://wa.me/5585984146479?text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20a%20AbelhaSkill.">WhatsApp do suporte, +55 (85) 98414-6479</a>, contando o que pediu e o que saiu.</p></details>
+</div></section>
+<section class="apo" id="apoie"><div class="dentro"><div><h2>Ajude a colmeia a crescer</h2><p>A AbelhaSkill é gratuita. Se ela economizou o seu tempo, colabore com qualquer valor pelo Pix. Uma estrela no GitHub também ajuda muito.</p>
+  <button class="bt" data-copia="pix">Copiar chave Pix</button><a class="bt oco" href="https://github.com/abelhaoficial/abelhaskill">Dar uma estrela</a><a class="bt oco" href="https://wa.me/5585984146479?text=Ol%C3%A1%21%20Vim%20pela%20AbelhaSkill.">Falar no WhatsApp</a></div>
+  <div class="pix"><img src="img/pix.png" width="296" height="296" alt="QR Code do Pix da Abelha Soluções" loading="lazy">Pix, CNPJ<strong id="pix">50.891.115/0001-91</strong></div></div></section>
+</main>
+<footer class="dentro"><span>AbelhaSkill, da Abelha Soluções. Projeto independente, sem vínculo com a Anthropic.</span><a href="https://www.abelhasolucoes.com.br">www.abelhasolucoes.com.br</a><a href="https://wa.me/5585984146479">WhatsApp</a></footer>
+<script src="previa.js"></script>
+<script>
+const $=s=>document.querySelector(s),limpo=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[];
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copia],[data-texto]');if(!b)return;const t=b.dataset.texto||document.getElementById(b.dataset.copia).textContent,antes=b.dataset.antes||(b.dataset.antes=b.textContent);
+  try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Copie: '+t}setTimeout(()=>b.textContent=antes,2600)});
+const cmp=$('.comp');cmp.querySelector('input').addEventListener('input',e=>cmp.style.setProperty('--x',e.target.value+'%'));
+$('#itens').innerHTML=['Cadastro de encomendas com data de retirada','Aviso no WhatsApp quando ficar pronta','Relatório por mês'].map(t=>`<li><svg viewBox="0 0 24 24" fill="none" stroke="#0B6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>${t}</li>`).join('');
+const FRACAS=new Set('site sistema app aplicativo loja pagina para com uma meu minha online empresa'.split(' '));
+let CAT,RAMOS,uso=[{},{},{}],vez=0;
+function achar(txt){let p=limpo(txt).filter(w=>w.length>2||w==='bi');const f=p.filter(w=>!FRACAS.has(w));if(f.length)p=f;const s=w=>w.replace(/s+$/,'');
+  let bom=null,nota=.99;for(const r of RAMOS){let n=0;for(const [c,peso] of [[r.nome,3],[r.busca,2]]){const a=limpo(c);for(const w of p)n+=Math.max(0,...a.map(x=>w===x?peso:s(w)===s(x)?peso*.8:w.length>3&&x.length>3&&(x.startsWith(w)||w.startsWith(x))?peso*.5:0))}if(n>nota){nota=n;bom=r}}return bom}
+function sortear(ramo,n,semente){ // combina com o ramo e evita o que acabou de aparecer
+  const clima=x=>(x.clima||[]).filter(c=>ramo.clima.includes(c)).length,pega=(l,e,g)=>{const o=l.map((x,i)=>({x,i,u:uso[g][x.nome||x.titulo]||0,r:Math.random()})).filter(o=>!o.x.tipo||o.x.tipo.includes(ramo.tipo)).sort((a,b)=>a.u-b.u||(e?clima(b.x)-clima(a.x):0)||a.r-b.r).slice(0,n);o.forEach(k=>uso[g][k.x.nome||k.x.titulo]=++vez);return o};
+  const P=pega(CAT.paletas,1,0),F=pega(CAT.fontes,1,1),L=pega(CAT.layouts,0,2),z=(l,k)=>{const o=l.map((x,i)=>({x,i})).filter(o=>!o.x.tipo||o.x.tipo.includes(ramo.tipo));return o[(Math.floor(Math.random()*o.length)+k)%o.length]};
+  return P.map((p,k)=>{const m=z(CAT.movimentos,k),a=z(CAT.artes,k),d=v=>String(v+1).padStart(2,'0');return{n:k,paleta:p.x,fonte:F[k].x,layout:L[k].x,movimento:m.x,arte:a.x,codigo:`P${d(p.i)}-F${d(F[k].i)}-L${d(L[k].i)}-M${d(m.i)}-A${d(a.i)}`}})}
+function quadro(x,r){const f=document.createElement('iframe');f.title='Prévia: '+x.paleta.nome;f.setAttribute('sandbox','allow-same-origin');f.tabIndex=-1;f.srcdoc=previa(x,r);return f}
+function mostrar(txt){const r=achar(txt),ramo=r||{nome:txt.trim().slice(0,40)||'Seu negócio',tipo:'vender',clima:[],acao:'Falar com a gente',secoes:['Destaque','Como funciona','Trabalhos','Contato'],prova:'aqui entra a sua prova real',funcoes:['Clientes','Pedidos','Agenda','Financeiro']};
+  $('#diz').textContent=r?`${r.nome}: a página precisa levar a pessoa a "${r.acao.toLowerCase()}" e mostrar ${r.prova}.`:'Esse ramo ainda não está na lista, então fiz com ideias gerais. No projeto, ela pergunta o que falta.';
+  const box=$('#tres');box.replaceChildren(...sortear(ramo,3).map(x=>{const a=document.createElement('article');a.append(quadro(x,ramo));a.insertAdjacentHTML('beforeend','<h3></h3><div class="cor" aria-hidden="true"></div><p></p><button class="bt">Copiar este pedido</button>');
+    a.querySelector('h3').textContent=x.paleta.nome;a.querySelector('.cor').innerHTML=['fundo','superficie','texto','destaque','apoio'].map(c=>`<i style="background:${x.paleta[c]}"></i>`).join('');
+    a.querySelector('p').textContent=`Letras ${x.fonte.titulo}${x.fonte.titulo===x.fonte.texto?'':' e '+x.fonte.texto}. Layout "${x.layout.nome.toLowerCase()}". Movimento "${x.movimento.nome.toLowerCase()}".`;
+    a.querySelector('button').dataset.texto=`Use a AbelhaSkill para criar um projeto de ${ramo.nome}. Comece pela direção visual ${x.codigo} e me pergunte o que faltar.`;return a}))}
+Promise.all(['catalogo.json','ramos.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()}))).then(([c,r])=>{CAT=c;RAMOS=r;$('#nr').textContent=r.length;
+  $('#ramos').innerHTML=r.map(x=>`<option value="${x.nome}">`).join('');$('.sug').innerHTML=['Barbearia','Clínica médica','Oficina mecânica','Hotel','Prefeitura','Painel administrativo'].map(x=>`<button type="button">${x}</button>`).join('');
+  $('.sug').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$('#ramo').value=e.target.textContent;mostrar(e.target.textContent)}});
+  $('#form').addEventListener('submit',e=>{e.preventDefault();mostrar($('#ramo').value)});mostrar('Pizzaria');
+  const pad=r.find(x=>x.nome==='Padaria');$('#mini').append(...sortear(pad,3).map(x=>quadro(x,pad)))}).catch(()=>{$('#diz').textContent='Não consegui carregar os exemplos. Recarregue a página ou fale com o suporte no WhatsApp.'});
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+// Favo em 3D: cada célula usa uma das 36 paletas. As células descem onde o ponteiro passa.
+const el=document.querySelector('#favo'),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+try{
+ const [T,{RoomEnvironment},cat]=await Promise.all([import('three'),import('three/addons/environments/RoomEnvironment.js'),fetch('catalogo.json').then(r=>r.json())]);
+ const r=new T.WebGLRenderer({antialias:true,alpha:true});r.toneMapping=T.NeutralToneMapping;r.shadowMap.enabled=true;el.append(r.domElement);
+ const c=new T.Scene();c.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;c.environmentIntensity=.55;
+ const cam=new T.PerspectiveCamera(30,1,.1,100),l=new T.DirectionalLight('#fff3d6',2.3);l.position.set(-6,12,3);l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-12,right:12,top:12,bottom:-12});c.add(l);
+ const forma=(R,h,b)=>{const s=new T.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;s[i?'lineTo':'moveTo'](R*Math.cos(a),R*Math.sin(a))}s.closePath();return new T.ExtrudeGeometry(s,{depth:h,bevelSize:b,bevelThickness:b,bevelSegments:3}).rotateX(-Math.PI/2)};
+ const G=[forma(.93,2.2,.05),forma(.62,.1,.05),forma(.3,.08,.04)],cel=[];
+ cat.paletas.forEach((p,k)=>{const q=Math.floor(k/6),i=k%6,g=new T.Group();[p.fundo,p.destaque,p.apoio].forEach((cor,j)=>{const m=new T.Mesh(G[j],new T.MeshPhysicalMaterial({color:cor,roughness:j?.2:.42,clearcoat:j?.7:0}));m.position.y=[0,2.2,2.32][j];m.castShadow=m.receiveShadow=true;g.add(m)});g.position.set((i-2.5+(q%2)/2)*1.83,0,(q-2.5)*1.585);c.add(g);cel.push({g,x:g.position.x,z:g.position.z,y:0})});
+ const raio=new T.Raycaster(),plano=new T.Plane(new T.Vector3(0,1,0),-1),mouse=new T.Vector2(9,9),alvo=new T.Vector3(99,0,99);let ver=true,id=0,ini=performance.now();
+ const medir=()=>{const w=el.clientWidth,h=el.clientHeight,est=w<860;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h);cam.aspect=w/h;cam.fov=est?38:30;cam.position.set(0,17,17);cam.lookAt(est?0:-w/h*2.95,0,est?-5.6*(h/w)*.62:.3);cam.updateProjectionMatrix();desenha()};
+ const desenha=()=>{const t=calmo.matches?1.2:(performance.now()-ini)/1000;for(const e of cel){const d=Math.hypot(e.x-alvo.x,e.z-alvo.z),y=-1.6+.42*Math.sin(t*1.3-(e.x*.55+e.z*.5))-1.1*Math.exp(-d*d/2.6);e.y=calmo.matches?y:e.y+(y-e.y)*.12;e.g.position.y=e.y}r.render(c,cam)};
+ const passo=()=>{id=0;desenha();if(ver&&!calmo.matches&&!document.hidden)id=requestAnimationFrame(passo)},liga=()=>{if(!id)id=requestAnimationFrame(passo)};
+ new ResizeObserver(medir).observe(el);new IntersectionObserver(([e])=>{ver=e.isIntersecting;if(ver)liga()}).observe(el);document.addEventListener('visibilitychange',liga);
+ document.querySelector('.topo').addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();mouse.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raio.setFromCamera(mouse,cam);raio.ray.intersectPlane(plano,alvo)});
+ medir();liga();el.dataset.pronto=1;
+}catch(e){console.warn('3D indisponível:',e.message)}
+</script>
+</body></html>
