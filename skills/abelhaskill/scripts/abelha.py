@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """AbelhaSkill - ferramentas sem dependencias. Nenhum comando altera ou apaga codigo do projeto;
-so escreve na pasta .abelha/ (e em ~/.abelha/historico.json, para nao repetir design entre projetos).
+so escreve na pasta .abelha/, em ~/.abelha/ (historico de design e pasta do Obsidian) e na nota do projeto, se a memoria for ligada.
 
   ramo      "pizzaria"                      o que um site ou sistema desse ramo precisa ter
   direcao   --ramo "pizzaria" | --tipo vender|operar|ler [--clima a,b] [--tom claro|escuro] [--n 3]
@@ -17,6 +17,11 @@ so escreve na pasta .abelha/ (e em ~/.abelha/historico.json, para nao repetir de
                                             reserva arquivos para um agente e imprime o texto para ele
   tarefa    fechar NOME --resultado "..." | lista
   retomar                                   resumo curto de onde o trabalho parou
+  mapa      criar | onde NOME | quem NOME | usa NOME | arquivo CAMINHO
+                                            onde esta e quem usa cada funcao (com Graphify, se instalado)
+  memoria   ligar PASTA | salvar [--nota NOME] | ler [--nota NOME] | desligar
+                                            nota do projeto no Obsidian
+  decisao   "texto"                         guarda o que foi decidido, com a data
   licao     "texto"                         guarda um aprendizado do projeto
 """
 import argparse
@@ -27,8 +32,12 @@ import math
 import os
 import random
 import re
+import shutil
+import subprocess
 import sys
 import unicodedata
+import uuid
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -50,7 +59,9 @@ def ler_json(p, padrao):
 def gravar(p, texto):
     p = Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(texto, encoding="utf-8")
+    tmp = p.with_name(p.name + ".tmp")  # troca de uma vez: queda no meio nao deixa arquivo pela metade
+    tmp.write_text(texto, encoding="utf-8")
+    os.replace(tmp, p)
 
 
 def catalogo():
@@ -452,10 +463,16 @@ def cmd_retomar(a):
         if not t["resultado"]:
             print("TAREFA ABERTA  %s (%s)%s" % (n, ", ".join(t["arquivos"]), "; prova: " + t["prova"] if t["prova"] else ""))
         achou = True
-    lic = LOCAL / "licoes.md"
-    if lic.exists():
-        print("Licoes:\n" + "\n".join(x for x in lic.read_text(encoding="utf-8").splitlines() if x.startswith("- ")))
-        achou = True
+    for titulo, linhas in (("Decisoes", itens_de("decisoes.md")[-10:]), ("Licoes", itens_de("licoes.md"))):
+        if linhas:
+            print(titulo + ":\n" + "\n".join(linhas))
+            achou = True
+    if (MAPA / "graph.json").exists():
+        print("Mapa do codigo: disponivel (mapa onde|quem|usa|arquivo)")
+    if ler_json(GLOBAL / "config.json", {}).get("obsidian"):
+        nota = caminho_nota(None)
+        print("Obsidian: " + ("ha nota deste projeto (memoria ler)" if nota.exists() else "ligado, sem nota deste projeto"))
+        achou = achou or nota.exists()
     if not achou:
         print("Nada guardado neste projeto ainda.")
 
@@ -558,15 +575,217 @@ def cmd_seguranca(a):
     return 1 if r else 0
 
 
-def cmd_licao(a):
-    p = LOCAL / "licoes.md"
-    t = " ".join(a.texto.split())
-    atual = p.read_text(encoding="utf-8") if p.exists() else "# Licoes do projeto\n\n"
+def anotar(arquivo, titulo, texto, prefixo=""):
+    p = LOCAL / arquivo
+    t = " ".join(texto.split())
+    atual = p.read_text(encoding="utf-8") if p.exists() else "# %s\n\n" % titulo
     if t.lower() in atual.lower():
-        print("Licao ja registrada.")
+        print("Ja estava registrado.")
     else:
-        gravar(p, atual + "- %s\n" % t)
-        print("Licao guardada.")
+        gravar(p, atual + "- %s%s\n" % (prefixo, t))
+        print("Guardado em " + p.as_posix())
+
+
+def cmd_licao(a):
+    anotar("licoes.md", "Licoes do projeto", a.texto)
+
+
+def cmd_decisao(a):
+    anotar("decisoes.md", "Decisoes do projeto", a.texto, date.today().isoformat() + ": ")
+
+
+def itens_de(arquivo):
+    p = LOCAL / arquivo
+    return [x for x in p.read_text(encoding="utf-8").splitlines() if x.startswith("- ")] if p.exists() else []
+
+
+# --- mapa do codigo -------------------------------------------------------------------------------------------
+MAPA = LOCAL / "mapa"
+
+
+def graphify(*args, limite=900):
+    """Devolve (codigo, saida) ou None sem o Graphify. Sempre local: nenhum modelo de IA e chamado."""
+    exe = shutil.which("graphify")
+    if not exe:
+        return None
+    amb = dict(os.environ, GRAPHIFY_OUT=str(MAPA.resolve()), GRAPHIFY_BACKEND="none", GRAPHIFY_QUERY_LOG_DISABLE="1",
+               PYTHONIOENCODING="utf-8")
+    try:
+        r = subprocess.run([exe, *args], env=amb, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=limite)
+    except subprocess.TimeoutExpired:
+        return 1, "O Graphify passou de %d segundos." % limite
+    return r.returncode, r.stdout + r.stderr
+
+
+def atualizar_mapa():
+    """So refaz quando algum arquivo mudou. Devolve True se ha mapa para consultar."""
+    marca = hashlib.sha1()
+    for p in arquivos():
+        if p.suffix.lower() in CODIGO:
+            s = p.stat()
+            marca.update(("%s|%d|%d\n" % (p.as_posix(), s.st_size, s.st_mtime_ns)).encode("utf-8", "replace"))
+    marca = marca.hexdigest()
+    if (MAPA / "graph.json").exists() and ler_json(LOCAL / "mapa.json", None) == marca:
+        return True
+    r = graphify("extract", ".", "--code-only")
+    if r is None:
+        return False
+    if r[0] or not (MAPA / "graph.json").exists():
+        print("O mapa nao foi criado; seguindo so com a busca no texto.\n" + "\n".join(r[1].splitlines()[-4:]))
+        return False
+    gravar(LOCAL / "mapa.json", json.dumps(marca))
+    return True
+
+
+def citacoes(nome):
+    rx = re.compile(r"(?<![\w$])%s(?!\w)" % re.escape(nome))
+    for p in arquivos():
+        if p.suffix.lower() not in CODIGO or p.name.startswith(".env") or ".min." in p.name or p.stat().st_size > MAX:
+            continue
+        for n, linha in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if rx.search(linha):
+                yield "%s:%d" % (p.as_posix(), n), linha.strip()[:140]
+
+
+def cmd_mapa(a):
+    if a.acao != "criar" and not a.nome:
+        sys.exit("Informe o nome da funcao, classe ou arquivo.")
+    tem = atualizar_mapa()
+    if a.acao == "criar":
+        if tem:
+            g = json.loads((MAPA / "graph.json").read_text(encoding="utf-8"))
+            print("Mapa pronto: %d itens. Consulte com: mapa onde|quem|usa|arquivo NOME" % len(g.get("nodes", [])))
+            return 0
+        if not shutil.which("graphify"):
+            print("Graphify nao instalado (opcional). Com o ok do usuario: pip install graphifyy   (dois y; pede Python 3.11.5+)\n"
+                  "Sem ele, 'mapa quem NOME' funciona pela busca no texto.")
+        return 1
+    achou = False
+    vistos = ""
+    if tem:
+        comando = {"onde": "def", "quem": "callers", "usa": "callees", "arquivo": "outline"}[a.acao]
+        cod, vistos = graphify(comando, a.nome.replace("\\", "/") if a.acao == "arquivo" else a.nome, limite=60)
+        vistos = re.split(r"^rg found", vistos, maxsplit=1, flags=re.M)[0].strip()
+        achou = cod == 0
+        linhas = vistos.splitlines()
+        print("\n".join(linhas[:60] if achou else linhas[:1]))
+        if achou and len(linhas) > 60:
+            print("... mais %d" % (len(linhas) - 60))
+    elif a.acao in ("usa", "arquivo"):
+        print("Sem o Graphify, leia o arquivo ou procure com a busca do editor.")
+        return 1
+    if a.acao == "quem" or (a.acao == "onde" and not achou):
+        # O mapa perde chamada em pagina PHP solta, HTML e nome montado; o texto completa.
+        simples = re.split(r"[.:\\]+|->", a.nome)[-1].rstrip("()")
+        conhecidos = {l.split("  ")[0] for l in vistos.splitlines()}
+        extra = [(l, t) for l, t in citacoes(simples) if l not in conhecidos]
+        if extra:
+            print("Tambem no texto (confira: pode ser definicao, comentario ou outro item de mesmo nome):")
+            for l, t in extra[:40]:
+                print("  %s  %s" % (l, t))
+            if len(extra) > 40:
+                print("  ... mais %d" % (len(extra) - 40))
+        achou = achou or bool(extra)
+        if not achou:
+            print("Nada com esse nome no codigo.")
+    return 0 if achou else 1
+
+
+# --- memoria no Obsidian --------------------------------------------------------------------------------------
+INICIO, FIM = "<!-- abelha:inicio %s -->", "<!-- abelha:fim -->"
+BLOCO = re.compile(r"<!-- abelha:inicio ([0-9a-f]+) -->.*?<!-- abelha:fim -->", re.S)
+PESSOAL = [r"-----BEGIN [^\n]*", r"\b(?:AKIA[0-9A-Z]{16}|sk[-_][A-Za-z0-9_-]{16,}|gh[pousr]_\w{20,}|AIza[\w-]{30,}|eyJ[\w-]+\.[\w.-]+)",
+           r"(?i)(?<=://)[^\s/:@]+:[^\s/@]+(?=@)",
+           r"(?i)\b(?:senha|password|passwd|secret|segredo|token|chave|api[ _-]?key)\b[^\n:=]{0,20}(?:[:=]|\s[eé]\s)\s*(?=\S*[\d@#$!%&*])\S{4,}",
+           r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", r"\b(?:\d[ -]?){13,16}\b", r"[\w.+-]+@[\w-]+\.[\w.]+",
+           r"(?:\+55\s?)?\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b"]
+
+
+def limpar(t):
+    for rx in PESSOAL:
+        t = re.sub(rx, "[removido]", t)
+    return t
+
+
+def caminho_nota(nome):
+    cfg = ler_json(GLOBAL / "config.json", {})
+    if not cfg.get("obsidian"):
+        return None
+    if not Path(cfg["obsidian"]).is_dir():
+        sys.exit("A pasta do Obsidian nao foi encontrada: %s\nLigue de novo: memoria ligar PASTA" % cfg["obsidian"])
+    nome = nome or ler_json(LOCAL / "memoria.json", {}).get("nota") or Path.cwd().name
+    nome = re.sub(r'[\\/:*?"<>|#^\[\]\x00-\x1f]+', "-", nome).strip(" .-") or "projeto"
+    return Path(cfg["obsidian"]) / "AbelhaSkill" / (nome + ".md")
+
+
+def cmd_memoria(a):
+    cfg = ler_json(GLOBAL / "config.json", {})
+    if a.acao == "ligar":
+        pasta = Path(a.pasta).expanduser() if a.pasta else None
+        if not pasta or not pasta.is_dir():
+            sys.exit("Informe uma pasta que ja existe: a do seu cofre do Obsidian.")
+        pasta = pasta.resolve()
+        gravar(GLOBAL / "config.json", json.dumps(dict(cfg, obsidian=str(pasta)), ensure_ascii=False, indent=1))
+        print("Memoria ligada. As notas ficam em %s" % (pasta / "AbelhaSkill"))
+        if not any((x / ".obsidian").is_dir() for x in (pasta, *pasta.parents)):
+            print("Aviso: essa pasta ainda nao foi aberta como cofre no Obsidian.")
+        return 0
+    if a.acao == "desligar":
+        cfg.pop("obsidian", None)
+        gravar(GLOBAL / "config.json", json.dumps(cfg))
+        print("Memoria desligada. As notas continuam onde estao.")
+        return 0
+    nota = caminho_nota(a.nota)
+    if not nota:
+        print("Memoria nao ligada. Com o ok do usuario: memoria ligar PASTA_DO_COFRE")
+        return 1
+    texto = nota.read_text(encoding="utf-8") if nota.exists() else ""
+    bloco = BLOCO.search(texto)
+    if a.acao == "ler":
+        if not texto:
+            print("Ainda nao ha nota deste projeto: %s" % nota)
+            return 1
+        print("Nota: %s\n%s" % (nota, texto if len(texto) < 8000 else texto[:8000] + "\n... cortado; abra a nota para o resto"))
+        return 0
+    if texto and (not bloco or texto.count("abelha:inicio") != 1):
+        sys.exit("Nao mexi: %s nao foi criada pela AbelhaSkill ou perdeu as marcas. Use --nota OUTRO_NOME." % nota)
+    meu = ler_json(LOCAL / "memoria.json", {})
+    ident = meu.get("id") or (bloco.group(1) if bloco and a.nota else uuid.uuid4().hex[:12])
+    if bloco and bloco.group(1) != ident:
+        if not a.nota or meu.get("id"):
+            mesmo = "" if meu.get("id") else 'Mesmo projeto: memoria ler, depois salvar --nota "%s". Outro projeto: ' % nota.stem
+            sys.exit("Ja existe a nota '%s', de outra pasta. %ssalvar --nota OUTRO_NOME." % (nota.stem, mesmo))
+    d = ler_json(LOCAL / "design.json", None)
+    pedido = LOCAL / "pedido.md"
+    partes = [("Pedido", [x.strip() for x in re.findall(r"^\s*[-*] \[[ xX]\] .+$", pedido.read_text(encoding="utf-8"), re.M)]
+               if pedido.exists() else []),
+              ("Decisões", itens_de("decisoes.md")), ("Lições", itens_de("licoes.md")),
+              ("Design", ["- Direção %s, cores em `.abelha/tokens.css`" % d["codigo"]] if d else [])]
+    if bloco and not any(l for _, l in partes):
+        sys.exit("Nada novo em .abelha/ para salvar; a nota ficou como estava.")
+    if bloco:  # o que so existe na nota (outra maquina, .abelha apagada) nao se perde
+        for titulo, linhas in partes:
+            if linhas and titulo in ("Pedido", "Design"):
+                continue
+            m = re.search(r"^## %s\n\n(.*?)(?=^## |<!-- abelha:fim)" % titulo, bloco.group(0), re.S | re.M)
+            antigas = [x for x in (m.group(1).splitlines() if m else []) if x.startswith("- ")]
+            novas = {limpar(x) for x in linhas}
+            linhas[:0] = [x for x in antigas if x not in novas]
+    corpo = "\n\n".join("## %s\n\n%s" % (t, "\n".join(l)) for t, l in partes if l) or "Nada anotado ainda."
+    limpo = limpar(corpo)
+    novo = "%s\nAtualizado em %s. O que você escrever fora destas marcas não é alterado.\n\n%s\n\n%s" % (
+        INICIO % ident, date.today().isoformat(), limpo, FIM)
+    if bloco:
+        texto = texto[:bloco.start()] + novo + texto[bloco.end():]
+    else:
+        texto = "---\ntags: [abelhaskill, projeto]\n---\n# %s\n\nFaz parte de [[Projetos da AbelhaSkill]].\n\n%s\n\n## Minhas anotações\n\n" % (
+            nota.stem, novo)
+    gravar(nota, texto)
+    gravar(LOCAL / "memoria.json", json.dumps({"nota": nota.stem, "id": ident}, ensure_ascii=False))
+    print("Nota salva: %s" % nota)
+    if limpo != corpo:
+        print("Tirei da nota o que parecia senha ou dado pessoal. Confira tambem os arquivos em .abelha/.")
 
 
 def main():
@@ -607,6 +826,14 @@ def main():
         t.add_argument(nome)
     sp.add_parser("retomar")
     sp.add_parser("licao").add_argument("texto")
+    sp.add_parser("decisao").add_argument("texto")
+    g = sp.add_parser("mapa")
+    g.add_argument("acao", choices=["criar", "onde", "quem", "usa", "arquivo"])
+    g.add_argument("nome", nargs="?")
+    o = sp.add_parser("memoria")
+    o.add_argument("acao", choices=["ligar", "salvar", "ler", "desligar"])
+    o.add_argument("pasta", nargs="?")
+    o.add_argument("--nota")
     a = ap.parse_args()
     sys.exit(globals()["cmd_" + a.cmd](a) or 0)
 

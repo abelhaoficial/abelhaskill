@@ -103,6 +103,8 @@ Com o projeto pronto, pergunta se você quer conferir login, permissões, banco 
 - **Cuida da marca.** Logo, papelaria, banner para rede social e apresentação para cliente.
 - **Estuda sites de referência.** Mede cores, letras, espaços e animações de um endereço que você mandar.
 - **Divide trabalho grande entre agentes.** Em programas com subagentes, as partes independentes andam em segundo plano, cada arquivo com um dono só, e o resultado é conferido no fim.
+- **Conhece o código antes de mexer.** Com o [Graphify](https://github.com/Graphify-Labs/graphify) (opcional), mostra onde cada função está e quem a usa, e confirma com uma busca no texto. O mapa lê só o código, no seu computador.
+- **Guarda a memória no seu Obsidian.** Se você quiser, cada projeto ganha uma nota com pedido, decisões e lições. O que você escrever na nota não é alterado.
 - **Continua de onde parou.** Um resumo curto traz o que falta, sem reler a conversa inteira.
 - **Vigia o design.** Mostra o arquivo e a linha quando uma cor ou letra foge do que foi escolhido.
 - **Conversa com outros programas** pelo servidor MCP.
@@ -121,13 +123,16 @@ python abelha.py buscar "erro no formulário"           # regras de usabilidade
 python abelha.py buscar "sessão" --tech laravel        # guia de uma tecnologia
 python abelha.py retomar                               # onde o trabalho parou
 python abelha.py tarefa abrir NOME --arquivos "api/*" --pedido "..."  # reserva arquivos para um agente
+python abelha.py mapa quem calcular_total              # quem usa a função
+python abelha.py memoria ligar "PASTA DO OBSIDIAN"     # liga a nota do projeto
+python abelha.py memoria salvar                        # atualiza a nota
 python abelha.py desvio PASTA                          # cores e letras fora do design
 python abelha.py seguranca PASTA                       # triagem de riscos
 python testar.py site http://localhost:8000 --cliques  # testa e tira prints
 python testar.py referencia https://site.com.br        # mede um site de referência
 ```
 
-O `abelha.py` só precisa de Python. O `testar.py` usa também o Playwright: `pip install playwright && python -m playwright install chromium`.
+O `abelha.py` só precisa de Python. O mapa completo usa o Graphify, com dois y no nome do pacote: `pip install graphifyy` (Python 3.11.5 ou mais novo). O `testar.py` usa também o Playwright: `pip install playwright && python -m playwright install chromium`.
 
 A verificação de segurança encontra riscos comuns, mas nenhuma ferramenta garante proteção total.
 

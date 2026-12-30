@@ -62,7 +62,7 @@ def atende(m):
     metodo, p = m.get("method"), m.get("params") or {}
     if metodo == "initialize":
         return {"protocolVersion": p.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
-                "serverInfo": {"name": "abelhaskill", "version": "1.3.0"}}
+                "serverInfo": {"name": "abelhaskill", "version": "1.4.0"}}
     if metodo == "ping":
         return {}
     if metodo == "tools/list":

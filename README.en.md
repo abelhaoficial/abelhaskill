@@ -36,6 +36,8 @@ Using an AI that can't install skills? Paste [this short text](skills/abelhaskil
 
 It also knows 50 business types, measures reference websites you point it to, reports colors and fonts that drift from the chosen design, runs as an MCP server, and answers design questions from a searchable library (UX rules, charts, 1,934 Google Fonts, 23 stacks). That library uses data from [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT, © 2024 Next Level Builder.
 
+Optional: a local code map with [Graphify](https://github.com/Graphify-Labs/graphify) and one note per project in your Obsidian vault.
+
 ## Support
 
 Questions or problems? [WhatsApp +55 85 98414-6479](https://wa.me/5585984146479) or [open an issue](https://github.com/abelhaoficial/abelhaskill/issues).

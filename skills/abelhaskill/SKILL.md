@@ -24,11 +24,11 @@ Quatro promessas: **fazer tudo o que foi pedido, nada além disso, testado de ve
 | Testar a proteção | `references/seguranca.md` |
 
 Leia só a referência que a etapa pede, nunca todas de uma vez:
-`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `marca.md` · `testes.md` · `seguranca.md` · `agentes.md` (trabalho grande em paralelo) · `outras-ias.md` (fora do Claude, ou modelo que se perde).
+`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `marca.md` · `testes.md` · `seguranca.md` · `agentes.md` (trabalho grande em paralelo) · `outras-ias.md` (fora do Claude, ou modelo que se perde) · `mapa-e-memoria.md` (Graphify e Obsidian).
 
 ## 1. Pedido
 
-Se existir a pasta `.abelha/`, rode `ABELHA retomar` antes: mostra em poucas linhas o pedido, o que falta, o design, as tarefas e as lições.
+Projeto existente: rode `ABELHA retomar` antes. Mostra em poucas linhas o pedido, o que falta, o design, as decisões, as lições e se há nota no Obsidian; havendo, `ABELHA memoria ler`.
 
 Transforme a mensagem em itens que dá para conferir, um por exigência, com as palavras do usuário. Em trabalho grande, salve em `.abelha/pedido.md`:
 
@@ -45,7 +45,7 @@ Se ele não tiver ou mandar seguir, siga e diga em uma linha o que assumiu.
 
 ## 2. Entender e delimitar
 
-**Entenda antes de mexer.** Leia o caminho inteiro do que vai mudar, da tela ao banco, e quem mais usa aquilo. Em correção, só edite quando souber completar:
+**Entenda antes de mexer.** Leia o caminho inteiro do que vai mudar, da tela ao banco, e quem mais usa aquilo: `ABELHA mapa quem nome_da_funcao`. Projeto grande e desconhecido: `references/mapa-e-memoria.md`. Em correção, só edite quando souber completar:
 
 > Problema: o que acontece e o que deveria acontecer. Causa: `arquivo:linha`, porque… Prova: o comando ou passo que falha agora e vai passar depois.
 
@@ -105,7 +105,7 @@ Ajuste pequeno testa só o que mudou. Três tentativas falhas no mesmo erro: par
 
 ## 6. Entrega e proteção
 
-Resuma em até oito linhas: o que ficou pronto, como abrir, o que não foi testado, o que notou e não mexeu.
+Resuma em até oito linhas: o que ficou pronto, como abrir, o que não foi testado, o que notou e não mexeu. Se o Obsidian estiver ligado, rode `ABELHA memoria salvar`.
 
 Ao terminar um projeto completo, pergunte sempre:
 
@@ -127,5 +127,7 @@ Só comece depois do sim, com `references/seguranca.md`.
 Quando o usuário corrigir você ou um erro custar tempo, guarde a regra curta:
 
 `ABELHA licao "Neste projeto as datas chegam em UTC; converter só na tela"`
+
+Escolha do usuário que vale para frente (regra de negócio, tecnologia, algo que ele recusou): `ABELHA decisao "Cancelamento até 5 minutos é grátis"`.
 
 Nunca guarde senha, chave ou dado pessoal. Se a lição vale para qualquer projeto, ofereça no fim incluí-la nesta skill; só mude a skill se o usuário aceitar.
