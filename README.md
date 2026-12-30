@@ -42,6 +42,8 @@ Depois é só pedir, do seu jeito:
 /plugin install abelhaskill@abelhaskill
 ```
 
+**ChatGPT, Gemini, DeepSeek ou outra IA que não instala skills:** copie o [texto para colar](skills/abelhaskill/references/outras-ias.md#texto-para-colar) antes do seu pedido.
+
 **Servidor MCP**, para programas que usam esse padrão. Baixe o projeto e registre:
 
 ```bash
@@ -71,6 +73,8 @@ Ela pergunta se você tem um site que admira, estuda as cores e as letras dele e
 
 Mexe só no que você pediu. No fim, compara o projeto antes e depois: se algum arquivo mudou fora do combinado, ela avisa e desfaz. O que já era seu só é apagado se você confirmar.
 
+Em correção, ela primeiro diz **qual é a causa, em que arquivo e linha, e como vai provar que resolveu**. Só depois mexe.
+
 ### 4. Ela abre a tela, acha o erro e conserta
 
 Antes de dizer "pronto", ela usa o sistema como um cliente usaria, no tamanho de celular e de computador. O erro aparece contornado de vermelho no print. Ela corrige e testa de novo.
@@ -98,6 +102,8 @@ Com o projeto pronto, pergunta se você quer conferir login, permissões, banco 
 - **Responde dúvidas de design na hora.** São 141 regras de boa usabilidade, 25 tipos de gráfico, 1.934 fontes do Google e guias para 23 tecnologias, como Laravel, React, Vue e Flutter. Você pergunta em português.
 - **Cuida da marca.** Logo, papelaria, banner para rede social e apresentação para cliente.
 - **Estuda sites de referência.** Mede cores, letras, espaços e animações de um endereço que você mandar.
+- **Divide trabalho grande entre agentes.** Em programas com subagentes, as partes independentes andam em segundo plano, cada arquivo com um dono só, e o resultado é conferido no fim.
+- **Continua de onde parou.** Um resumo curto traz o que falta, sem reler a conversa inteira.
 - **Vigia o design.** Mostra o arquivo e a linha quando uma cor ou letra foge do que foi escolhido.
 - **Conversa com outros programas** pelo servidor MCP.
 - **Aprende com o seu projeto.** Guarda suas correções para não repetir o erro.
@@ -113,6 +119,8 @@ python abelha.py mostrar CODIGO CODIGO CODIGO          # prévia lado a lado
 python abelha.py usar CODIGO                           # cria tokens.css e tokens.json
 python abelha.py buscar "erro no formulário"           # regras de usabilidade
 python abelha.py buscar "sessão" --tech laravel        # guia de uma tecnologia
+python abelha.py retomar                               # onde o trabalho parou
+python abelha.py tarefa abrir NOME --arquivos "api/*" --pedido "..."  # reserva arquivos para um agente
 python abelha.py desvio PASTA                          # cores e letras fora do design
 python abelha.py seguranca PASTA                       # triagem de riscos
 python testar.py site http://localhost:8000 --cliques  # testa e tira prints

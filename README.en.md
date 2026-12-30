@@ -21,13 +21,16 @@ Or as a Claude Code plugin:
 /plugin install abelhaskill@abelhaskill
 ```
 
+Using an AI that can't install skills? Paste [this short text](skills/abelhaskill/references/outras-ias.md#texto-para-colar) before your request.
+
 ## What it does
 
 1. **Writes down everything you asked for** and only ticks an item once it has seen it working.
 2. **Shows three different designs** and avoids ones it used recently. [Try it with your business](https://abelhaoficial.github.io/abelhaskill/#experimentar) (in Portuguese).
-3. **Builds without touching the rest**, then flags any file that changed outside the request.
-4. **Opens the screens, finds errors and fixes them**, at phone and desktop sizes, with screenshots.
-5. **Offers a security check** of your own system at the end.
+3. **Finds the cause before fixing**, names the file and line, and proves the fix. Large jobs can be split across background agents, one owner per file.
+4. **Builds without touching the rest**, then flags any file that changed outside the request.
+5. **Opens the screens, finds errors and fixes them**, at phone and desktop sizes, with screenshots.
+6. **Offers a security check** of your own system at the end.
 
 <img src="imagens/opcoes.png" alt="Three different designs for the same pizzeria" width="100%">
 

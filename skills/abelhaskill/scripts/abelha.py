@@ -5,18 +5,25 @@ so escreve na pasta .abelha/ (e em ~/.abelha/historico.json, para nao repetir de
   ramo      "pizzaria"                      o que um site ou sistema desse ramo precisa ter
   direcao   --ramo "pizzaria" | --tipo vender|operar|ler [--clima a,b] [--tom claro|escuro] [--n 3]
   mostrar   CODIGO ... [--ramo "pizzaria"]  gera .abelha/opcoes.html com a previa lado a lado
-  usar      CODIGO [--nome projeto]         registra a escolha e cria .abelha/design.json e tokens.css
+  usar      CODIGO [--densidade 1-10]       registra a escolha e cria .abelha/design.json, tokens.css e tokens.json
+  buscar    "erro no formulario" [--em ux] [--tech laravel] [--n 3]
+                                            regras de UX, graficos, icones, fontes, logo, slides e guias por tecnologia
   desvio    [PASTA]                         cores e fontes do codigo que fugiram do design escolhido
   escopo    inicio ARQUIVO_OU_PADRAO ...    fotografa o projeto e o que pode mudar
   escopo    conferir                        mostra o que mudou fora do pedido e itens em aberto
   visual    [PASTA]                         procura sinais de design generico
   seguranca [PASTA]                         procura riscos obvios (triagem, nao substitui teste)
+  tarefa    abrir NOME --arquivos A B --pedido "..." [--prova "comando"]
+                                            reserva arquivos para um agente e imprime o texto para ele
+  tarefa    fechar NOME --resultado "..." | lista
+  retomar                                   resumo curto de onde o trabalho parou
   licao     "texto"                         guarda um aprendizado do projeto
 """
 import argparse
 import fnmatch
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -86,7 +93,7 @@ def achar_ramo(texto):
 def cmd_ramo(a):
     r, outros = achar_ramo(a.texto)
     if not r:
-        print("Ramo nao encontrado. Pergunte ao usuario: acao principal, prova que ele tem e o que o sistema controla.")
+        print("Ramo nao encontrado. Tente: buscar '%s' --em produto (194 tipos). Pergunte ao usuario: acao principal, prova e o que o sistema controla." % a.texto)
         return 1
     print("%s\nAcao     %s\nSecoes   %s\nProva    %s\nSistema  %s\nEvitar   %s\nClima    %s" % (
         r["nome"], r["acao"], " > ".join(r["secoes"]), r["prova"], ", ".join(r["funcoes"]), r["evitar"], ",".join(r["clima"])))
@@ -177,11 +184,95 @@ def cmd_usar(a):
             print("Aviso: nao gravei em %s (%s)" % (base, e))
     p, f = d["paleta"], d["fonte"]
     gravar(LOCAL / "design.json", json.dumps(dict(codigo=a.codigo, **d), ensure_ascii=False, indent=1))
+    # 1 = vitrine arejada, 10 = painel compacto
+    fator = 1.5 - a.densidade * .1
+    espaco = [(n, max(2, round(v * fator / 2) * 2)) for n, v in enumerate((4, 8, 12, 16, 24, 40, 64), 1)]
     cores = "".join("  --%s: %s;\n" % (k.replace("_", "-"), p[k]) for k in
                     ("fundo", "superficie", "texto", "suave", "destaque", "sobre_destaque", "apoio"))
-    gravar(LOCAL / "tokens.css", ":root {\n%s  --fonte-titulo: '%s', sans-serif;\n  --fonte-texto: '%s', sans-serif;\n}\n" % (
-        cores, f["titulo"], f["texto"]))
+    gravar(LOCAL / "tokens.css", ":root {\n%s  --fonte-titulo: '%s', sans-serif;\n  --fonte-texto: '%s', sans-serif;\n%s}\n" % (
+        cores, f["titulo"], f["texto"], "".join("  --espaco-%d: %dpx;\n" % x for x in espaco)))
+    # formato W3C Design Tokens, lido por Figma (Tokens Studio) e Style Dictionary
+    gravar(LOCAL / "tokens.json", json.dumps({
+        "cor": {k: {"$type": "color", "$value": p[k]} for k in ("fundo", "superficie", "texto", "suave", "destaque", "sobre_destaque", "apoio")},
+        "fonte": {k: {"$type": "fontFamily", "$value": f[k]} for k in ("titulo", "texto")},
+        "espaco": {str(n): {"$type": "dimension", "$value": "%dpx" % v} for n, v in espaco}}, ensure_ascii=False, indent=1))
     print("Direcao registrada: %s\nCopie .abelha/tokens.css para o projeto. Mudou cor por causa da marca? Atualize .abelha/design.json." % a.codigo)
+
+
+# Consulta em portugues sobre uma biblioteca em ingles: cada palavra vira suas equivalentes.
+PT = {k: v.split() for k, v in (x.split("=") for x in """acessibilidade=accessibility a11y aria|leitor=screen reader|contraste=contrast|foco=focus|teclado=keyboard|toque=touch tap target
+formulario=form input|campo=input field label|erro=error validation|validacao=validation error|senha=password|botao=button cta|carregando=loading skeleton spinner|carregamento=loading
+lento=performance loading|desempenho=performance|imagem=image|foto=image photo|menu=navigation menu nav|navegacao=navigation nav|voltar=back|modal=modal dialog|janela=dialog modal|aviso=toast alert notification
+notificacao=notification alert bell|tabela=table|lista=list virtualization|busca=search|filtro=filter|vazio=empty state|celular=mobile responsive|tela=screen viewport|rolagem=scroll|animacao=animation motion|movimento=animation motion
+transicao=transition|escuro=dark mode|claro=light|cor=color|cores=color palette|fonte=font typography|letra=font typography|texto=text readability|titulo=heading headline|icone=icon|grafico=chart|linha=line|barra=bar|pizza=pie donut
+tempo=time trend|comparar=comparison compare|comparacao=comparison compare|parte=part proportion|mapa=map geographic location|calor=heatmap|funil=funnel|vendas=sales revenue|faturamento=revenue trend|meta=target gauge bullet|tendencia=trend
+usuario=user person|pessoa=user person|casa=home house|carro=car vehicle|dinheiro=money currency payment|pagamento=payment credit card|cartao=card credit|carrinho=cart shopping|calendario=calendar date|agenda=calendar schedule|relogio=clock time
+telefone=phone call|mensagem=message chat|cadeado=lock security|seguranca=security|configuracao=settings gear|lixeira=trash delete|apagar=delete trash|editar=edit pencil|salvar=save|baixar=download|enviar=send upload|estrela=star rating
+avaliacao=rating review star|local=location map pin|caminhao=truck delivery|entrega=delivery|coracao=heart favorite|olho=eye visibility|camera=camera
+moderno=modern|elegante=elegant luxury|luxo=luxury premium|divertido=playful fun|infantil=playful children kids|serio=professional corporate|tecnologia=technology tech|natural=organic nature|antigo=vintage retro|forte=bold strong|limpo=clean minimal|artesanal=handmade craft
+restaurante=restaurant food|comida=food restaurant|saude=healthcare medical health|clinica=medical clinic healthcare|escola=education school|educacao=education|governo=government public|prefeitura=government public service|advogado=legal law|imobiliaria=real estate property|moda=fashion|beleza=beauty spa|academia=fitness gym|banco=bank fintech finance|financeiro=finance financial|hotel=hotel hospitality|viagem=travel tourism|corrida=ride hailing transport mobility|transporte=transportation mobility logistics|loja=e-commerce shop store|igreja=church religious|evento=event|musica=music|noticia=news magazine|jogo=game gaming
+logo=logo|marca=brand logo|cartaz=poster|apresentacao=presentation deck|investidor=investor pitch|proposta=proposal sales|preco=pricing|depoimento=testimonial social-proof|problema=problem|solucao=solution|chamada=cta call-to-action
+consulta=query|rota=route routing|cache=cache|estado=state|componente=component|sessao=session auth|lembrar=memo|renderizacao=render rerender""".replace("\n", "|").split("|"))}
+AREA = {"ux": "Issue", "app": "Issue", "react": "Issue", "grafico": "Data Type", "icone": "Icon Name", "pagina": "Pattern Name",
+        "movimento": "Category", "estilo": "Style Category", "paleta": "Product Type", "produto": "Product Type", "par": "Font Pairing Name",
+        "fonte": "Family", "logo": "Style Name", "papelaria": "Deliverable", "slide": "strategy_name", "texto": "formula_name"}
+
+
+def pontuar(itens, termos):
+    """BM25 simples; o melhor sinonimo de cada palavra conta, e achar todas as palavras vale mais que repetir uma."""
+    docs = []
+    for it in itens:
+        d = {}
+        for i, (k, v) in enumerate(it.items()):
+            peso = 3 if i < 2 or "eyword" in k else 1
+            for w in sem_acento(v):
+                w = w.rstrip("s")
+                d[w] = d.get(w, 0) + peso
+        docs.append((d, sum(d.values()) or 1))
+    media, n, r = sum(t for _, t in docs) / max(len(docs), 1), len(docs), []
+    df = {}
+    for w in {w for g in termos for w in g}:
+        df[w] = sum(w in d for d, _ in docs)
+    for it, (d, tam) in zip(itens, docs):
+        nota, achou = 0, 0
+        for g in termos:
+            m = max([math.log(1 + (n - df[w] + .5) / (df[w] + .5)) * d[w] * 2.2 / (d[w] + 1.2 * (.25 + .75 * tam / media)) for w in g if w in d] or [0])
+            nota, achou = nota + m, achou + (m > 0)
+        if achou:
+            r.append((nota * achou / len(termos), it))
+    return sorted(r, key=lambda x: -x[0])
+
+
+def cmd_buscar(a):
+    bib = json.loads((RAIZ / "data/biblioteca.json").read_text(encoding="utf-8"))
+    if a.tech and a.tech not in bib["tecnologias"]:
+        sys.exit("Tecnologias: " + ", ".join(bib["tecnologias"]))
+    if a.em and a.em not in bib["areas"]:
+        sys.exit("Areas: " + ", ".join(bib["areas"]))
+    vazias = {"de", "do", "da", "no", "na", "em", "com", "para", "por", "um", "uma", "os", "as", "que", "the", "for", "and"}
+    termos = []
+    for w in sem_acento(a.texto):
+        if len(w) < 2 or w in vazias:
+            continue
+        base = next((x for x in (w, w[:-1], w[:-2], w[:-1] + "o", w[:-2] + "o", w[:-1] + "ao") if x in PT), None)
+        termos.append({x.rstrip("s") for t in PT.get(base, [w]) for x in sem_acento(t)} | {w.rstrip("s")})
+    if not termos:
+        sys.exit("Escreva o que procurar.")
+    if a.tech:
+        achados = [(n, a.tech, i) for n, i in pontuar(bib["tecnologias"][a.tech], termos)]
+    else:
+        areas = [a.em] if a.em else ["ux", "app", "grafico", "pagina", "movimento", "react"]
+        achados = sorted(((n, k, i) for k in areas for n, i in pontuar(bib["areas"][k], termos)), key=lambda x: -x[0])
+    if not achados:
+        print("Nada encontrado. Tente outra palavra ou --em (%s). Nao invente resultado." % ", ".join(bib["areas"]))
+        return 1
+    for _, area, it in achados[:max(1, min(a.n, 10))]:
+        titulo = next((it[k] for k in (AREA.get(area), "Guideline", "Industry", "layout_name") if k and it.get(k)), next(iter(it.values())))
+        print("## [%s] %s" % (area, titulo))
+        for k, v in it.items():
+            if v != titulo and "eyword" not in k:
+                print("%s: %s" % (k, v if len(v) < 420 else v[:417] + "..."))
+        print()
 
 
 def lab(h):
@@ -278,9 +369,95 @@ def cmd_escopo(a):
             print("FALTA ", x)
     else:
         print("Aviso: .abelha/pedido.md nao existe, itens do pedido nao conferidos.")
-    if not fora and not abertos and pedido.exists():
+    presas = [n for n, t in ler_json(LOCAL / "tarefas.json", {}).items() if not t["resultado"]]
+    for n in presas:
+        print("FALTA  fechar a tarefa " + n)
+    if not fora and not abertos and not presas and pedido.exists():
         print("OK: nada fora do pedido e nada em aberto.")
-    return 1 if fora or abertos else 0
+    return 1 if fora or abertos or presas else 0
+
+
+def conflito(a, b, existentes):
+    """Dois padroes disputam arquivo? Compara um com o outro e com o que ja existe no projeto."""
+    return permitido(a, [b]) or permitido(b, [a]) or any(permitido(x, [a]) and permitido(x, [b]) for x in existentes)
+
+
+def cmd_tarefa(a):
+    base = LOCAL / "tarefas.json"
+    todas = ler_json(base, {})
+    if a.acao == "lista":
+        for n, t in todas.items():
+            print("%-7s %s: %s" % ("PRONTA" if t["resultado"] else "ABERTA", n, t["resultado"] or ", ".join(t["arquivos"])))
+        if not todas:
+            print("Nenhuma tarefa.")
+        return 0
+    if not a.nome:
+        sys.exit("Informe o nome da tarefa.")
+    if a.acao == "fechar":
+        if a.nome not in todas:
+            sys.exit("Tarefa nao existe: " + a.nome)
+        if not (a.resultado or "").strip():
+            sys.exit("Rode a prova e informe --resultado com o que voce viu.")
+        todas[a.nome]["resultado"] = " ".join(a.resultado.split())
+        gravar(base, json.dumps(todas, ensure_ascii=False, indent=1))
+        print("Tarefa fechada: " + a.nome)
+        return 0
+    if not a.arquivos or not (a.pedido or "").strip():
+        sys.exit("Informe --arquivos e --pedido.")
+    if a.nome in todas and not todas[a.nome]["resultado"]:
+        sys.exit("Tarefa ja aberta: " + a.nome)
+    novos = [re.sub(r"^(\./)+", "", x.replace("\\", "/")) for x in a.arquivos]
+    existentes = [p.as_posix() for p in arquivos()]
+    for n, t in todas.items():
+        if t["resultado"]:
+            continue
+        for x in novos:
+            for y in t["arquivos"]:
+                if conflito(x, y, existentes):
+                    print("CONFLITO: %s disputa arquivo com %s, da tarefa %s. Junte as duas ou faca em sequencia." % (x, y, n))
+                    return 1
+    todas[a.nome] = {"arquivos": novos, "pedido": a.pedido, "prova": a.prova or "", "resultado": ""}
+    gravar(base, json.dumps(todas, ensure_ascii=False, indent=1))
+    print("""Tarefa: %s
+Pedido, nas palavras do usuario: %s
+Pode criar e editar somente: %s
+Precisa de outro arquivo? Pare e avise; outro agente pode estar nele.
+Leia o codigo envolvido antes de editar e siga o estilo dele. Faca so o pedido, completo, sem TODO nem dado falso.
+Prova: %s
+Nao rode comandos da AbelhaSkill, nao abra outros agentes, nao instale pacotes e nao mude o banco.
+Seu relato e a resposta final para quem abriu a tarefa; nao mande mensagem a mais ninguem. Em ate dez linhas: o que mudou (arquivo:linha), a saida da prova, o que nao testou e o que notou fora da tarefa.""" % (
+        a.nome, a.pedido, ", ".join(novos), a.prova or "diga como conferiu; se nao conferiu, escreva 'nao testei'"))
+
+
+def cmd_retomar(a):
+    """O minimo para continuar depois de uma pausa, sem reler a conversa."""
+    achou = False
+    pedido = LOCAL / "pedido.md"
+    if pedido.exists():
+        itens = re.findall(r"^\s*[-*] \[([ xX])\] (.+)$", pedido.read_text(encoding="utf-8"), re.M)
+        falta = [t for m, t in itens if m == " "]
+        print("Pedido: %d de %d prontos" % (len(itens) - len(falta), len(itens)))
+        for t in falta:
+            print("FALTA  " + t)
+        achou = True
+    esc = ler_json(LOCAL / "escopo.json", None)
+    if esc:
+        print("Pode mudar: " + ", ".join(esc["padroes"]))
+        achou = True
+    d = ler_json(LOCAL / "design.json", None)
+    if d:
+        print("Design: %s, cores e letras em .abelha/tokens.css" % d["codigo"])
+        achou = True
+    for n, t in ler_json(LOCAL / "tarefas.json", {}).items():
+        if not t["resultado"]:
+            print("TAREFA ABERTA  %s (%s)%s" % (n, ", ".join(t["arquivos"]), "; prova: " + t["prova"] if t["prova"] else ""))
+        achou = True
+    lic = LOCAL / "licoes.md"
+    if lic.exists():
+        print("Licoes:\n" + "\n".join(x for x in lic.read_text(encoding="utf-8").splitlines() if x.startswith("- ")))
+        achou = True
+    if not achou:
+        print("Nada guardado neste projeto ainda.")
 
 
 FRENTE = {".html", ".htm", ".css", ".scss", ".less", ".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".php",
@@ -411,11 +588,24 @@ def main():
     u = sp.add_parser("usar")
     u.add_argument("codigo")
     u.add_argument("--nome")
+    u.add_argument("--densidade", type=int, choices=range(1, 11), default=5, metavar="1-10")
+    b = sp.add_parser("buscar")
+    b.add_argument("texto")
+    b.add_argument("--em")
+    b.add_argument("--tech")
+    b.add_argument("--n", type=int, default=3)
     e = sp.add_parser("escopo")
     e.add_argument("acao", choices=["inicio", "conferir"])
     e.add_argument("padroes", nargs="*")
     for nome in ("visual", "seguranca", "desvio"):
         sp.add_parser(nome).add_argument("pasta", nargs="?", default=".")
+    t = sp.add_parser("tarefa")
+    t.add_argument("acao", choices=["abrir", "fechar", "lista"])
+    t.add_argument("nome", nargs="?")
+    t.add_argument("--arquivos", nargs="+")
+    for nome in ("--pedido", "--prova", "--resultado"):
+        t.add_argument(nome)
+    sp.add_parser("retomar")
     sp.add_parser("licao").add_argument("texto")
     a = ap.parse_args()
     sys.exit(globals()["cmd_" + a.cmd](a) or 0)

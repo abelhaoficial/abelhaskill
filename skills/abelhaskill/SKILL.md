@@ -14,8 +14,8 @@ Quatro promessas: **fazer tudo o que foi pedido, nada além disso, testado de ve
 | Pedido | Faça |
 |---|---|
 | Pergunta | Responda. Não altere nada. |
-| Correção ou ajuste pequeno | Ache a causa, mude o mínimo, prove que resolveu. Sem checklist nem arquivos extras. |
-| Função nova em sistema existente | Pedido → Escopo → Código → Teste. Mantenha o visual que já existe. |
+| Correção ou ajuste pequeno | Etapa 2 (causa), mude o mínimo, prove que resolveu. Sem checklist, agentes nem arquivos extras. |
+| Função nova em sistema existente | Pedido → Entender → Escopo → Código → Teste. Mantenha o visual que já existe. |
 | Sistema, site ou redesenho completo | Todas as etapas |
 | Jogo 3D | Todas as etapas, com `references/jogos-3d.md` antes do código |
 | Aplicativo Android ou iOS | Todas as etapas, com `references/apps-mobile.md` antes de escolher a tecnologia |
@@ -24,11 +24,11 @@ Quatro promessas: **fazer tudo o que foi pedido, nada além disso, testado de ve
 | Testar a proteção | `references/seguranca.md` |
 
 Leia só a referência que a etapa pede, nunca todas de uma vez:
-`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `marca.md` · `testes.md` · `seguranca.md`.
+`design.md` (visual, referências, paletas) · `movimento-3d.md` (3D, animação, GIF) · `backend.md` (API, Python, PHP, Node) · `banco.md` (MySQL, PostgreSQL, SQL Server, SQLite, Oracle, MongoDB, Redis, Firebase) · `jogos-3d.md` · `apps-mobile.md` · `marca.md` · `testes.md` · `seguranca.md` · `agentes.md` (trabalho grande em paralelo) · `outras-ias.md` (fora do Claude, ou modelo que se perde).
 
 ## 1. Pedido
 
-Se existir `.abelha/licoes.md`, leia antes.
+Se existir a pasta `.abelha/`, rode `ABELHA retomar` antes: mostra em poucas linhas o pedido, o que falta, o design, as tarefas e as lições.
 
 Transforme a mensagem em itens que dá para conferir, um por exigência, com as palavras do usuário. Em trabalho grande, salve em `.abelha/pedido.md`:
 
@@ -43,7 +43,16 @@ Releia a mensagem original e veja se algo ficou de fora. Pergunte **uma vez só*
 
 Se ele não tiver ou mandar seguir, siga e diga em uma linha o que assumiu.
 
-## 2. Escopo
+## 2. Entender e delimitar
+
+**Entenda antes de mexer.** Leia o caminho inteiro do que vai mudar, da tela ao banco, e quem mais usa aquilo. Em correção, só edite quando souber completar:
+
+> Problema: o que acontece e o que deveria acontecer. Causa: `arquivo:linha`, porque… Prova: o comando ou passo que falha agora e vai passar depois.
+
+- Rode a prova **antes** de corrigir e veja falhar. Não falhou? Você ainda não reproduziu o problema.
+- Não achou a causa? Diga o que descartou e o que falta. Não espalhe tentativas pelo código.
+- Corrija a causa, não o sintoma, e no lugar onde ela nasce. O mesmo erro em outro ponto do mesmo fluxo faz parte do problema; fora dele, relate.
+- O pedido contradiz o que o código mostra? Diga antes de editar.
 
 Antes de editar um projeto existente:
 
@@ -78,11 +87,13 @@ Entregue uma fatia completa por vez: banco, regra, tela e teste da mesma funçã
 - Não invente função, pacote ou parâmetro. Na dúvida, confira na versão instalada.
 - Cuide do caminho ruim: vazio, erro, carregando, sem permissão, clique duplo, queda da conexão.
 
+**Trabalho grande com partes independentes?** Se o programa tem subagentes, leia `references/agentes.md` e divida em segundo plano: um dono por arquivo, e a prova quem roda é você. Abaixo disso, sozinho é mais barato e melhor.
+
 ## 5. Teste, print e correção
 
 Obrigatório antes de dizer que terminou, sem esperar o usuário pedir. Em projeto com tela, leia `references/testes.md`.
 
-1. Rode os testes da regra e da API.
+1. Rode a prova da etapa 2 e os testes da regra e da API.
 2. `TESTAR site http://localhost:PORTA --cliques` abre as páginas em celular e computador, acha erros e tira print com o problema contornado. Para login, compra, cadastro ou jogo: `TESTAR plano arquivo.json`.
 3. **Abra os prints e olhe.** Corrija a causa, uma por vez, e rode de novo até sair `CORRIGIDO`, sem `NOVO`.
 4. `ABELHA visual PASTA`, `ABELHA desvio PASTA` (cores e letras fora do design) e `ABELHA escopo conferir` até ficarem limpos.
@@ -107,6 +118,7 @@ Só comece depois do sim, com `references/seguranca.md`.
 - Procure com busca e leia só o trecho necessário. Não releia o que já está na conversa.
 - Edite o trecho; não reescreva o arquivo inteiro por causa de poucas linhas.
 - Não cole na resposta código que já está no arquivo. Não narre cada passo.
+- Conversa longa: marque o que está pronto em `pedido.md` e continue por `ABELHA retomar`, sem reler tudo.
 - Junte comandos independentes e corte saídas longas (`| tail -20`).
 - Economia nunca justifica pular item do pedido, teste ou proteção.
 

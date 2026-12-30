@@ -29,6 +29,8 @@ Antes do código, escreva cinco linhas:
 4. **Silêncio:** o que fica simples para a assinatura aparecer.
 5. **Teste do vizinho:** serviria igual para o concorrente? Então mude uma decisão grande.
 
+Tela que foge da regra geral (ex.: a página de campanha)? Anote só a diferença em `.abelha/paginas/NOME.md` e leia antes de mexer nela.
+
 ## Construir
 
 - Tokens no `:root`: cor, fonte, espaço (múltiplos de 4), raio, sombra, duração. Raio e sombra variam conforme a função.
