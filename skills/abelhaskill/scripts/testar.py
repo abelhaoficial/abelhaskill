@@ -4,6 +4,7 @@ Requer:  pip install playwright   e   python -m playwright install chromium
 
   testar.py site  URL [--max 20] [--larguras 360,1280] [--cliques] [--sessao sessao.json]
   testar.py plano PLANO.json [--sessao sessao.json]
+  testar.py referencia URL [URL ...]        mede cores, letras, espacos e movimento de um site de referencia
 
 Nada e corrigido por este script: ele so encontra e mostra. Saida em .abelha/testes/NNN/.
 Fora de localhost exige --remoto e fica so em leitura (sem --cliques).
@@ -246,6 +247,53 @@ def clicar_tudo(pg, url, coleta, r, rot):
             del coleta[antes:]
 
 
+MEDIR = r"""() => {
+  const cor = {}, fun = {}, tipo = {}, raio = {}, anim = new Set(), hex = c => { const m = c.match(/[\d.]+/g);
+    if (!m || (m[3] !== undefined && +m[3] < .5)) return null; return '#' + m.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+  const soma = (o, k, v) => { if (k) o[k] = (o[k] || 0) + v; };
+  for (const e of [...document.body.querySelectorAll('*')].slice(0, 6000)) {
+    const b = e.getBoundingClientRect(), s = getComputedStyle(e); if (!b.width || !b.height || s.visibility === 'hidden') continue;
+    soma(fun, hex(s.backgroundColor), Math.min(b.width * b.height, 3e6));
+    const txt = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
+    if (txt) { soma(cor, hex(s.color), txt.length); soma(tipo, s.fontFamily.split(',')[0].replace(/["']/g, '') + ' ' + Math.round(parseFloat(s.fontSize)) + 'px/' + s.fontWeight, txt.length); }
+    if (/^(A|BUTTON|IMG|ARTICLE|SECTION|DIV)$/.test(e.tagName) && parseFloat(s.borderTopLeftRadius)) soma(raio, s.borderTopLeftRadius, 1);
+    if (s.animationName !== 'none') anim.add(s.animationName);
+  }
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  const h = document.querySelector('h1'), hs = h && getComputedStyle(h);
+  return { titulo: document.title.slice(0, 90), fundos: top(fun, 6), textos: top(cor, 5), letras: top(tipo, 7), raios: top(raio, 4),
+    h1: h ? Math.round(parseFloat(hs.fontSize)) + 'px, entrelinha ' + hs.lineHeight + ', alinhado ' + hs.textAlign : 'sem h1',
+    secoes: document.querySelectorAll('main section, body > section, section').length, altura_em_telas: +(document.documentElement.scrollHeight / innerHeight).toFixed(1),
+    imagens: document.images.length, video: document.querySelectorAll('video').length, tela_3d_ou_canvas: document.querySelectorAll('canvas').length,
+    animacoes_css: [...anim].slice(0, 8), bibliotecas: ['gsap', 'THREE', 'Lenis', 'lottie', 'Swiper'].filter(x => window[x]) }; }"""
+
+
+def cmd_referencia(a, nav):
+    pasta, falhas = Path(".abelha/referencias"), 0
+    pasta.mkdir(parents=True, exist_ok=True)
+    for i, url in enumerate(a.urls, 1):
+        nome = "%d-%s" % (i, re.sub(r"[^a-z0-9]+", "-", (urlsplit(url).hostname or "local").lower()))
+        for larg, alt in ((1280, 850), (390, 844)):
+            ctx = nav.new_context(viewport={"width": larg, "height": alt}, is_mobile=larg < 600, has_touch=larg < 600)
+            pg = ctx.new_page()
+            try:
+                abrir(pg, url)
+                pg.screenshot(path=str(pasta / ("%s-%d.png" % (nome, larg))))
+                if larg > 600:
+                    pg.screenshot(path=str(pasta / (nome + "-inteira.png")), full_page=True)
+                    m = pg.evaluate(MEDIR)
+                    (pasta / (nome + ".json")).write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+                    print("## %s" % url)
+                    for k, v in m.items():
+                        print("%s: %s" % (k, ", ".join(map(str, v)) if isinstance(v, list) else v))
+            except Exception as e:
+                falhas += 1
+                print("%s em %dpx nao abriu: %s" % (url, larg, str(e).split("\n")[0]))
+            ctx.close()
+    print("Prints em %s. Olhe as imagens: os numeros nao dizem por que o site e bom." % pasta.as_posix())
+    return 2 if falhas else 0
+
+
 def cmd_plano(a, nav):
     plano = json.loads(Path(a.plano).read_text(encoding="utf-8"))
     if not local(plano["url"]):
@@ -332,6 +380,7 @@ def main():
     s.add_argument("--remoto", action="store_true")
     p = sp.add_parser("plano")
     p.add_argument("plano")
+    sp.add_parser("referencia").add_argument("urls", nargs="+")
     for x in (s, p):
         x.add_argument("--sessao", help="login salvo por um passo guardar_sessao")
     a = ap.parse_args()
