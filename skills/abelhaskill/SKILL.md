@@ -57,11 +57,13 @@ Antes de editar um projeto existente:
 
 ## 3. Direção visual (só com tela nova ou redesenho)
 
-Leia `references/design.md`. Com referência do usuário, estude-a primeiro. Depois:
+Leia `references/design.md`. Depois:
 
-`ABELHA direcao --tipo vender|operar|ler --clima comida,quente`
-
-O comando sorteia três direções que evitam as já usadas. Adapte ao assunto, mostre as três em poucas linhas e espere a escolha, salvo se ele mandou fazer direto. Registre com `ABELHA usar CODIGO`.
+1. `ABELHA ramo "pizzaria"` diz a ação principal, as seções, a prova, as funções e o que evitar. É ponto de partida: o pedido do usuário vence.
+2. Tem site de referência? `TESTAR referencia URL` mede cores, letras, espaços e animações e salva os prints. Olhe os prints.
+3. `ABELHA direcao --ramo "pizzaria"` sorteia três direções que evitam as já usadas.
+4. `ABELHA mostrar CODIGO1 CODIGO2 CODIGO3 --ramo "pizzaria"` gera a prévia lado a lado em `.abelha/opcoes.html`. Mostre ao usuário e espere a escolha, salvo se ele mandou fazer direto.
+5. `ABELHA usar CODIGO` guarda a escolha e cria `tokens.css`. Use só essas variáveis no código.
 
 ## 4. Código
 
@@ -80,7 +82,7 @@ Obrigatório antes de dizer que terminou, sem esperar o usuário pedir. Em proje
 1. Rode os testes da regra e da API.
 2. `TESTAR site http://localhost:PORTA --cliques` abre as páginas em celular e computador, acha erros e tira print com o problema contornado. Para login, compra, cadastro ou jogo: `TESTAR plano arquivo.json`.
 3. **Abra os prints e olhe.** Corrija a causa, uma por vez, e rode de novo até sair `CORRIGIDO`, sem `NOVO`.
-4. `ABELHA visual PASTA` e `ABELHA escopo conferir` até ficarem limpos.
+4. `ABELHA visual PASTA`, `ABELHA desvio PASTA` (cores e letras fora do design) e `ABELHA escopo conferir` até ficarem limpos.
 5. Marque `[x]` em `pedido.md` só no que você viu funcionando.
 
 O teste serve só para corrigir. Não acrescente função nem mude o visual. Erro antigo, fora do pedido: mostre o print e pergunte.
