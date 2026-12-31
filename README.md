@@ -152,6 +152,9 @@ Encontrou um problema ou ficou com dúvida? Chame no WhatsApp: [**+55 (85) 98414
 
 Mande um print, conte o que você pediu e o que saiu. Se preferir, abra uma [issue](https://github.com/abelhaoficial/abelhaskill/issues).
 
+## Link Grupo
+https://chat.whatsapp.com/Gg7BiC8niaNKCXTDlGy8wG
+
 ## Apoie com Pix
 
 A AbelhaSkill é gratuita. Se ela economizou o seu tempo, colabore com **qualquer valor**.
